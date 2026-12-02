@@ -1,0 +1,131 @@
+.header {
+    height: 72px;
+    padding: 0 32px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--border);
+
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-left,
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.header-menu-button,
+.header-notification {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+
+    transition: var(--transition);
+}
+
+.header-menu-button:hover,
+.header-notification:hover {
+    background-color: var(--background);
+    color: var(--primary-dark);
+}
+
+.header-menu-button {
+    display: none;
+}
+
+.header-date {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.header-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-left: 20px;
+    border-left: 1px solid var(--border);
+}
+
+.header-avatar {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: var(--primary-light);
+    color: var(--primary-dark);
+    border-radius: 50%;
+}
+
+.header-user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.header-user-info strong {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.header-user-info span {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .header {
+        padding: 0 16px;
+        height: 64px;
+    }
+
+    .header-menu-button {
+        display: flex;
+    }
+
+    .header-left,
+    .header-right {
+        gap: 8px;
+    }
+
+    .header-date,
+    .header-user-info {
+        display: none;
+    }
+
+    .header-title {
+        font-size: 13px;
+    }
+
+    .header-profile {
+        padding-left: 8px;
+    }
+}
