@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router";
 
 import MainLayout from '../layouts/MainLayout'
+import AuthLayout from '../layouts/AuthLayout'
 
 import Dashboard from '../pages/Darshboard/Dashboard'
 import Receitas from "../pages/Receitas/Receitas";
@@ -13,9 +14,23 @@ import Configuracoes from "../pages/Configuracoes/Configuracoes";
 
 import NotFound from '../pages/NotFound/NotFound'
 
+import Login from "../pages/Login/Login";
+import Cadastro from "../pages/Cadastro/Cadastro";
+
 function AppRoutes() {
     return (
         <Routes>
+
+             {/* Rotas públicas */}
+
+             <Route element={<AuthLayout />}>
+                <Route path="login" element={<Login />} />
+
+                <Route path="cadastro" element={<Cadastro />} />
+
+             </Route>
+
+             {/* Futuras rotas privadas */}
 
             <Route element={<MainLayout />}>
 
