@@ -14,28 +14,25 @@ import Configuracoes from "../pages/Configuracoes/Configuracoes";
 
 import NotFound from '../pages/NotFound/NotFound'
 
-import Login from "../pages/Login/Login";
-import Cadastro from "../pages/Cadastro/Cadastro";
+import Login from '../pages/Login/Login'
+import Cadastro from '../pages/Cadastro/Cadastro'
 
 function AppRoutes() {
     return (
         <Routes>
 
-             {/* Rotas públicas */}
+            {/* Rotas públicas */}
+            <Route element={<AuthLayout />}>
 
-             <Route element={<AuthLayout />}>
                 <Route path="login" element={<Login />} />
-
                 <Route path="cadastro" element={<Cadastro />} />
+            </Route>
 
-             </Route>
-
-             {/* Futuras rotas privadas */}
-
+            {/* Futuras rotas privadas */}
             <Route element={<MainLayout />}>
 
                 <Route index element={<Dashboard />} />
-                <Route path="/receitas" element={<Receitas/>} />
+                <Route path="/receitas" element={<Receitas />} />
 
                 <Route path="/despesas" element={<Despesas />} />
 
@@ -45,11 +42,11 @@ function AppRoutes() {
 
                 <Route path="/categorias" element={<Categorias />} />
 
-                 <Route path="/relatorios" element={<Relatorios />} />
+                <Route path="/relatorios" element={<Relatorios />} />
 
-                  <Route path="/configuracoes" element={<Configuracoes />} />
+                <Route path="/configuracoes" element={<Configuracoes />} />
 
-                  <Route path="*" element={<NotFound />} />
+                <Route path="*" element={<NotFound />} />
 
             </Route>
         </Routes>
