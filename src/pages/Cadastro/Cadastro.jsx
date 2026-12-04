@@ -146,9 +146,29 @@ function Cadastro() {
                     required
                 />
 
-                <span className="auth-password-hint">
-                    Utilize pelo menos 8 caracteres.
-                </span>
+               <div className="password-indicator">
+                    <span className="auth-password-hint">
+                        {formData.password.length}/8 caracteres
+                    </span>
+
+                    <div className="password-track">
+
+                        <div className="
+                            password-progress"
+                            style={{
+                                width: `${Math.min(
+                                    formData.password.length / 8 * 100,
+                                    100
+                                )}%`,
+                                backgroundColor: formData.password.length >= 8
+                                    ? 'var(--success)'
+                                    : 'var(--warning'
+                            }}
+                        >
+
+                        </div>
+                    </div>
+               </div>
 
                 <Input
                     label="Confirmar sua senha"
