@@ -73,7 +73,7 @@ function Login() {
                 noValidate
             >
                 <Input
-                    label-="Email"
+                    label="E-mail"
                     type="email"
                     icon={Mail}
                     placeholder="seu@email.com"
