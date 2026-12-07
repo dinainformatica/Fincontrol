@@ -121,6 +121,32 @@
     margin-left: auto;
 }
 
+.sidebar-error {
+    color: #fca5a5;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.sidebar-link:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.sidebar-spinner {
+    animation: sidebar-spin 0.8s linear infinite;
+}
+
+@keyframes sidebar-spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 /* Responsividade */
 @media (max-width: 768px) {
     .sidebar {

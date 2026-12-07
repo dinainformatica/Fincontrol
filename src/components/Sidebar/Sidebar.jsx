@@ -1,3 +1,9 @@
+import { use, useState } from 'react';
+
+import { useAuth } from '../../hooks/useAuth';
+
+import { getAuthErrorMessage } from '../../utils/authErrors';
+
 import { 
     Wallet,
     LayoutDashboard,
@@ -10,7 +16,8 @@ import {
     Settings,
     LogOut,
     X,
-    PiggyBank
+    PiggyBank,
+    LoaderCircle
 } from 'lucide-react'
 
 import "./Sidebar.css"
@@ -28,6 +35,29 @@ const menuItems = [
 ]
 
 function Sidebar({ isOpen, onClose}) {
+
+    const { signOut } = useAuth();
+
+    const [signinOut, setSigninOut] = useState(false);
+    const [logoutError, setLogoutError] = useState('');
+
+    async function handleLogout() {
+        if(signOut) {
+            return
+        }
+
+        setLogoutError('');
+
+        try {
+            setSigninOut(true);
+
+            await signOut()
+        } catch (error) {
+            setLogoutError(getAuthErrorMessage(error))
+        } finally {
+            setSigninOut(false)
+        }
+    }
     return (
        <aside className={`sidebar ${isOpen ? 'sidebar--open' : ''}`}>
 
@@ -75,9 +105,31 @@ function Sidebar({ isOpen, onClose}) {
         </nav>
 
         <div className="sidebar-footer">
-            <button className='sidebar-link logout'>
-                <LogOut size={20} />
-                <span>Sair</span>
+            {logoutError && (
+                <p className='sidebar-error' role='alert'>
+                    {logoutError}
+                </p>
+            )}
+
+            <button
+                type='button'
+                className='sidebar-link logout'
+                onClick={handleLogout}
+                disabled={signinOut}
+            >
+                {signinOut ? (
+                    <LoaderCircle
+                        size={20}
+                        className='sidebar-spinner'
+                    />
+                ) : (
+                    <LogOut size={20} />
+                )}
+
+                <span>
+                    {signinOut ? 'Saindo...' : 'Sair'}
+                </span>
+                
             </button>
         </div>
 

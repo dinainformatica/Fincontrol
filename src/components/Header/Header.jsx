@@ -1,14 +1,28 @@
 import {
     Menu,
     Bell,
-    User,
     CalendarDays
 } from 'lucide-react'
+
+import { useAuth } from '../../hooks/useAuth';
 
 import './Header.css'
 
 
 function Header({ onMenuClick }) {
+
+    const { user } = useAuth();
+
+    const fullName = user?.user_metadata?.full_name?.trim() || user?.email || 'Usuário';
+
+    const firstName = fullName.split(' ')[0];
+
+    const initials = fullName
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((name) => name.charAt(0))
+        .join('')
+        .toUpperCase();
 
     const currentDate = new Date().toLocaleDateString('pt-Br');
 
@@ -41,12 +55,13 @@ function Header({ onMenuClick }) {
                 </button>
 
                 <div className="header-profile">
+
                     <div className="header-avatar">
-                        <User size={20} />
+                        {initials}
                     </div>
 
                     <div className="header-user-info">
-                        <strong>Usuário</strong>
+                        <strong>{firstName}</strong>
                         <span>Minha conta</span>
                     </div>
                 </div>

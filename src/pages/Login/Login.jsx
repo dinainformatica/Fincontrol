@@ -1,11 +1,15 @@
 import { use, useState } from "react";
 import { Link } from "react-router";
 
+import { useAuth } from '../../hooks/useAuth';
+import { getAuthErrorMessage } from '../../utils/authErrors';
+
 import {
     Wallet,
     Mail,
     Lock,
-    ArrowRight
+    ArrowRight,
+    LoaderCircle
 } from "lucide-react"
 
 import Input from '../../components/Input/Input'
@@ -19,7 +23,11 @@ function Login() {
     const [password, setPassword] = useState('')
 
     const [errors, setErrors] = useState({})
-    const [message, setMessage] = useState('')
+
+    const { signIn } = useAuth();
+
+    const [submitting, setSubmitting] = useState(false);
+    const [authError, setAuthError] = useState('')
 
     function validateForm() {
 
@@ -40,18 +48,30 @@ function Login() {
         return Object.keys(newErrors).length === 0;
     }
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
 
-        setMessage('');
+       if (submitting) {
+        return;
+       }
 
-        if(!validateForm()) {
-            return;
-        }
+       setAuthError('');
 
-        setMessage(
-            'Formulario validado!'
-        )
+       if (!validateForm()) {
+        return;
+       }
+
+       try {
+
+        setSubmitting(true);
+
+        await signIn(email, password);
+
+       } catch (error) {
+        setAuthError(getAuthErrorMessage(error));
+       } finally {
+        setSubmitting(false);
+       }
     }
 
 
@@ -81,7 +101,12 @@ function Login() {
                     value={email}
                     onChange={(event) => {
                         setEmail(event.target.value)
-                        setMessage('')
+                        setAuthError('')
+
+                        setErrors((previousErrors) => ({
+                            ...previousErrors,
+                            email: ''
+                        }));
                     }}
                     error={errors.email}
                     required
@@ -95,21 +120,42 @@ function Login() {
                     autoComplete="current-password"
                     onChange={(event) => {
                         setPassword(event.target.value)
-                        setMessage('')
+                        setAuthError('');
+
+                        setErrors((previousErrors) => ({
+                            ...previousErrors,
+                            password: ''
+                        }));
                     }}
                     error={errors.password}
                     required
                 />
 
-                {message && (
-                    <div className="auth-message" role="status">
-                        {message}
+                {authError && (
+                    <div className="auth-error" role="alert">
+                        {authError}
                     </div>
                 )}
 
-                <Button type="submit">
-                    Entrar
-                    <ArrowRight size={18} />
+                <Button 
+                    type="submit"
+                    disabled={submitting}
+                >
+                    {submitting ? (
+                        <>
+                            <LoaderCircle
+                                size={18}
+                                className="auth-spinner"
+                            />
+
+                            Entrando...
+                        </>
+                    ) : (
+                        <>
+                            Entrar
+                            <ArrowRight size={18} />
+                        </>
+                    )}
                 </Button>
             </form>
 

@@ -1,9 +1,15 @@
 import { Wallet} from 'lucide-react'
+import { useAuth } from '../../hooks/useAuth'
 
 import './Dashboard.css'
 
 function Dashboard() {
+     const { user } = useAuth();
+
+        const firsName = user?.user_metadata?.full_name?.trim().split(' ')[0] || 'Usuário';
+
     return (
+    
         <section className='dashboard'>
 
             <div className="dashboard-heading">
@@ -17,7 +23,7 @@ function Dashboard() {
                     <Wallet size={32} />
                 </div>
 
-                <h2>Bem-vindo ao FinControl!</h2>
+                <h2>Olá, {firsName}! 👋</h2>
 
                 <p>Seu controle financeiro começa aqui.</p>
             </div>

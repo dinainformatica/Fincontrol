@@ -1,12 +1,17 @@
 import { useState } from "react"
 import { Link } from "react-router"
 
+import { useAuth } from '../../hooks/useAuth';
+import { getAuthErrorMessage } from '../../utils/authErrors';
+
+
 import {
     User,
     UserPlus,
     Mail,
     Lock,
-    ArrowRight
+    ArrowRight,
+    LoaderCircle
 } from 'lucide-react'
 
 import Input from '../../components/Input/Input'
@@ -22,6 +27,11 @@ function Cadastro() {
         password: '',
         confirmPassword: ''
     });
+
+    const { signUp } = useAuth();
+
+    const [submitting, setSubmitting] = useState(false);
+    const [authError, setAuthError] = useState('')
 
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
@@ -41,6 +51,7 @@ function Cadastro() {
         }));
 
         setMessage('');
+        setAuthError('')
     }
 
     function validateForm() {
@@ -79,18 +90,47 @@ function Cadastro() {
         return Object.keys(newErrors).length === 0;
     }
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
 
+        if (submitting) {
+            return;
+        }
+
         setMessage('');
+        setAuthError('')
 
         if (!validateForm()) {
             return;
         }
 
-        // Na próxima aula, criaremos o usuário no Supabase.
+        try {
 
-        setMessage('Cadastro validado! A criação da conta será integrada na próxima aula.');
+            setSubmitting(true);
+
+            const data = await signUp(
+                formData.name,
+                formData.email,
+                formData.password
+            );
+
+            if (!data.session) {
+                setMessage(
+                    "Se o cadastro foi realizado, você receberá um e-mail para confirmar sua conta. verifique também a caixa de spam."
+                );
+
+                setFormData({
+                    name: '',
+                    email: '',
+                    password: '',
+                    confirmPassword: ''
+                });
+            }
+        } catch (error) {
+            setAuthError(getAuthErrorMessage(error));
+        } finally {
+            setSubmitting(false)
+        }
     }
 
     return (
@@ -146,7 +186,7 @@ function Cadastro() {
                     required
                 />
 
-               <div className="password-indicator">
+                <div className="password-indicator">
                     <span className="auth-password-hint">
                         {formData.password.length}/8 caracteres
                     </span>
@@ -168,7 +208,7 @@ function Cadastro() {
 
                         </div>
                     </div>
-               </div>
+                </div>
 
                 <Input
                     label="Confirmar sua senha"
@@ -183,15 +223,37 @@ function Cadastro() {
                     required
                 />
 
+                {authError && (
+                    <div className="auth-error" role="alert">
+                        {authError}
+                    </div>
+                )}
+
                 {message && (
                     <div className="auth-message" role="status">
                         {message}
                     </div>
                 )}
 
-                <Button type="submit">
-                    Criar conta
-                    <ArrowRight size={18} />
+                <Button
+                    type="submit"
+                    disabled={submitting}
+                >
+                    {submitting ? (
+                        <>
+                            <LoaderCircle
+                                size={18}
+                                className="auth-spinner"
+                            />
+
+                            Cadastrando...
+                        </>
+                    ) : (
+                        <>
+                            Criar conta
+                            <ArrowRight size={18} />
+                        </>
+                    )}
                 </Button>
 
             </form>

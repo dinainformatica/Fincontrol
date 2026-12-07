@@ -3,6 +3,9 @@ import { Routes, Route } from "react-router";
 import MainLayout from '../layouts/MainLayout'
 import AuthLayout from '../layouts/AuthLayout'
 
+import PrivateRoute from './PrivateRoutes'
+import PublicRoute from './PublicRoute'
+
 import Dashboard from '../pages/Darshboard/Dashboard'
 import Receitas from "../pages/Receitas/Receitas";
 import Despesas from "../pages/Despesas/Despesas";
@@ -11,7 +14,6 @@ import Abastecimento from "../pages/Abastecimentos/Abastecimentos";
 import Categorias from '../pages/Categorias/Categorias'
 import Relatorios from "../pages/Relatorios/Relatorios";
 import Configuracoes from "../pages/Configuracoes/Configuracoes";
-
 import NotFound from '../pages/NotFound/NotFound'
 
 import Login from '../pages/Login/Login'
@@ -22,33 +24,43 @@ function AppRoutes() {
         <Routes>
 
             {/* Rotas públicas */}
-            <Route element={<AuthLayout />}>
 
-                <Route path="login" element={<Login />} />
-                <Route path="cadastro" element={<Cadastro />} />
+            <Route element={<PublicRoute />}>
+                <Route element={<AuthLayout />}>
+
+                    <Route path="login" element={<Login />} />
+
+                    <Route path="cadastro" element={<Cadastro />} />
+                </Route>
             </Route>
+
 
             {/* Futuras rotas privadas */}
-            <Route element={<MainLayout />}>
 
-                <Route index element={<Dashboard />} />
-                <Route path="/receitas" element={<Receitas />} />
+            <Route element={<PrivateRoute />}>
 
-                <Route path="/despesas" element={<Despesas />} />
+                <Route element={<MainLayout />}>
 
-                <Route path="/compras" element={<Compras />} />
+                    <Route index element={<Dashboard />} />
+                    <Route path="/receitas" element={<Receitas />} />
 
-                <Route path="/abastecimento" element={<Abastecimento />} />
+                    <Route path="/despesas" element={<Despesas />} />
 
-                <Route path="/categorias" element={<Categorias />} />
+                    <Route path="/compras" element={<Compras />} />
 
-                <Route path="/relatorios" element={<Relatorios />} />
+                    <Route path="/abastecimento" element={<Abastecimento />} />
 
-                <Route path="/configuracoes" element={<Configuracoes />} />
+                    <Route path="/categorias" element={<Categorias />} />
 
-                <Route path="*" element={<NotFound />} />
+                    <Route path="/relatorios" element={<Relatorios />} />
 
+                    <Route path="/configuracoes" element={<Configuracoes />} />
+
+                    <Route path="*" element={<NotFound />} />
+
+                </Route>
             </Route>
+
         </Routes>
     )
 }
