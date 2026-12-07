@@ -42,7 +42,7 @@ function Sidebar({ isOpen, onClose}) {
     const [logoutError, setLogoutError] = useState('');
 
     async function handleLogout() {
-        if(signOut) {
+        if(signinOut) {
             return
         }
 
@@ -95,7 +95,7 @@ function Sidebar({ isOpen, onClose}) {
                         to={item.path}
                         end={item.path === '/'}
                         className={({ isActive}) => `sidebar-link ${isActive ? 'active' : ''}`}
-                        onClick-={onClose}
+                        onClick={onClose}
                     >
                         <Icon size={20} />
                         <span>{item.label}</span>

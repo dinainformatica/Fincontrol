@@ -6,7 +6,19 @@ import './Dashboard.css'
 function Dashboard() {
      const { user } = useAuth();
 
-        const firsName = user?.user_metadata?.full_name?.trim().split(' ')[0] || 'Usuário';
+     const hour = new Date().getHours();
+
+     let greeting = '';
+
+     if(hour <  12) {
+        greeting = 'Bom dia';
+     } else if (hour < 18) {
+        greeting = 'Boa tarde';
+     } else {
+        greeting = 'Boa noite'
+     }
+
+        const firsName = user?.user_metadata?.full_name?.trim().split(/\s+/)[0] || 'Usuário';
 
     return (
     
@@ -23,7 +35,7 @@ function Dashboard() {
                     <Wallet size={32} />
                 </div>
 
-                <h2>Olá, {firsName}! 👋</h2>
+                <h2>{greeting}, {firsName}! 👋</h2>
 
                 <p>Seu controle financeiro começa aqui.</p>
             </div>
