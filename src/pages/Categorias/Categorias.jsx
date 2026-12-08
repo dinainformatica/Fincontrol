@@ -255,14 +255,14 @@ function Categorias() {
         <div className="category-summary-card">
           <div className="category-summary-icon expense">
             <TrendingDown size={23} />
+          </div>
 
-            <div>
-              <span>Despesas</span>
+          <div>
+            <span>Despesas</span>
 
-              <strong className="expense-text">
-                {loading || error ? '-' : totalExpense}
-              </strong>
-            </div>
+            <strong className="expense-text">
+              {loading || error ? '-' : totalExpense}
+            </strong>
           </div>
         </div>
 
@@ -294,7 +294,7 @@ function Categorias() {
 
           <div className="categories-filters">
 
-            <input
+            <Input
               label="Pesquisar"
               icon={Search}
               placeholder="Pesquisar categoria..."
@@ -322,13 +322,13 @@ function Categorias() {
           {!loading && error && (
             <div className="categories-state" role="alert">
 
-                <AlertCircle size={36} />
+              <AlertCircle size={36} />
 
-                <p>{error}</p>
+              <p>{error}</p>
 
-                <Button onClick={reload}>
-                  Tentar novamente
-                </Button>
+              <Button onClick={reload}>
+                Tentar novamente
+              </Button>
             </div>
           )}
 
@@ -341,7 +341,7 @@ function Categorias() {
               </div>
 
               <h3>
-                {categories.length === 0 
+                {categories.length === 0
                   ? 'Nenhuma categoria cadastrada'
                   : 'Nenhuma categoria encontrada'
                 }
@@ -384,10 +384,10 @@ function Categorias() {
 
                     <div className="category-item-info">
                       <div className="category-item-icon"
-                      style={{
-                        color: category.color,
-                        backgroundColor: `${category.color}19`
-                      }}>
+                        style={{
+                          color: category.color,
+                          backgroundColor: `${category.color}19`
+                        }}>
                         <Icon size={23} />
                       </div>
 
@@ -396,13 +396,33 @@ function Categorias() {
                           {category.name}
                         </strong>
 
-                        <span className={`category-type ${
-                            category.type
+                        <span className={`category-type ${category.type
                           }`}>
 
-                            {category.type === 'income' ? 'Receita' : 'Despesa'}
+                          {category.type === 'income' ? 'Receita' : 'Despesa'}
                         </span>
                       </div>
+                    </div>
+
+                    <div className="category-item-actions">
+                      <button
+                        className="category-action-edit"
+                        aria-label={`Editar ${category.name}`}
+                        title="Editar categoria"
+                        onClick={() => handleEditCategory(category)}
+                      >
+                        <Pencil size={18} />
+                      </button>
+
+                      <button
+                        type="button"
+                        className="category-action delete"
+                        aria-label={`Excluir ${category.name}`}
+                        title="Excluir categoria"
+                        onClick={() => handleDeleteCategory(category)}
+                      >
+                        <Trash2 size={18} />
+                      </button>
                     </div>
                   </div>
                 )
@@ -411,6 +431,88 @@ function Categorias() {
           )}
 
         </div>
+
+        {/* Modal de cadastro e edição */}
+        <Modal
+          isOpen={modalOpen}
+          onClose={closeModal}
+          busy={submitting}
+          title={
+            selectedCategory
+              ? 'Editar categoria'
+              : 'Nova categoria'
+          }
+        >
+          {modalOpen && (
+            <CategoryForm
+              key={selectedCategory?.id || 'new'}
+              category={selectedCategory}
+              onSubmit={handleSave}
+              onCancel={closeModal}
+              submitting={submitting}
+              error={formError}
+            />
+          )}
+
+          {/* Modal de confirmação da exclusão */}
+
+          <Modal
+            isOpen={Boolean(deleteTarget)}
+            onClose={closeDeleteModal}
+            title="Excluir categoria"
+            size="sm"
+            busy={submitting}
+          />
+
+          <div className="category-delete-content">
+            <div className="category-delete-icon">
+              <Trash2 size={28} />
+            </div>
+
+            <h3>Deseja excluir esta categoria?</h3>
+
+            <p>
+              A categoria{' '}
+              <strong>{deleteTarget?.name}</strong>{' '}
+              será removida permanentemente.
+              Esta ação não pode ser desfeita.
+            </p>
+
+            {formError && (
+              <div className="category-form-error" role="alert">
+                {formError}
+              </div>
+            )}
+
+            <div className="category-form-actions">
+              <Button
+                variant="secondary"
+                onClick={closeDeleteModal}
+                disabled={submitting}
+              >
+                Cancelar
+              </Button>
+
+              <Button
+                variant="danger"
+                onClick={confirmDelete}
+                disabled={submitting}
+              >
+                {submitting ? (
+                  <>
+                    <LoaderCircle size={18} className="category-spinner" />
+                  </>
+                ) : (
+                  <>
+                    <Trash2 size={18} />
+                    Excluir
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+
+        </Modal>
 
       </div>
     </section>
