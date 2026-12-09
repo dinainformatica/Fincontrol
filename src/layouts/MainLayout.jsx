@@ -6,7 +6,7 @@ import Sidebar from "../components/Sidebar/Sidebar"
 
 import "./MainLayout.css"
 
-function MainLayout({ children }) {
+function MainLayout() {
 
     const [sidebarOpen, setSidebarOpen] = useState(false)
 

@@ -8,7 +8,7 @@ function Modal({
     onClose,
     title,
     children,
-    size= 'md',
+    size = 'md',
     busy = false
 }) {
 
@@ -18,11 +18,11 @@ function Modal({
     useEffect(() => {
         const dialog = dialogRef.current;
 
-        if(isOpen && !dialog.open) {
+        if (isOpen && !dialog.open) {
             dialog.showModal();
         }
 
-    if(!isOpen && !dialog.open) {
+        if (!isOpen && dialog.open) {
             dialog.close();
         }
     }, [isOpen]);
@@ -30,49 +30,49 @@ function Modal({
     function handleCancel(event) {
         event.preventDefault();
 
-        if(!busy) {
+        if (!busy) {
             onClose()
         }
     }
 
-    return(
-       <dialog
-        ref={dialogRef}
-        className={`modal modal--${size}`}
-        aria-labelledby={titleId}
-        onCancel={handleCancel}
-        onClick={(event) => {
-            if(
-                event.target === event.currentTarget && !busy
-            ) {
-                onClose();
-            }
-        }}
-       >
+    return (
+        <dialog
+            ref={dialogRef}
+            className={`modal modal--${size}`}
+            aria-labelledby={titleId}
+            onCancel={handleCancel}
+            onClick={(event) => {
+                if (
+                    event.target === event.currentTarget && !busy
+                ) {
+                    onClose();
+                }
+            }}
+        >
 
-        <div className="modal-container">
-            <div className="modal-header">
-                <h2 id={titleId}>
-                    {title}
-                </h2>
+            <div className="modal-container">
+                <div className="modal-header">
+                    <h2 id={titleId}>
+                        {title}
+                    </h2>
 
-                <button
-                    type="button"
-                    className="modal-close"
-                    onClick={onclose}
-                    disabled={busy}
-                    aria-label="Fechar janela"
-                >
-                    <X size={22}/>
-                </button>
+                    <button
+                        type="button"
+                        className="modal-close"
+                        onClick={onClose}
+                        disabled={busy}
+                        aria-label="Fechar janela"
+                    >
+                        <X size={22} />
+                    </button>
+                </div>
+
+                <div className="modal-body">
+                    {children}
+                </div>
             </div>
 
-            <div className="modal-body">
-                {children}
-            </div>
-        </div>
-
-       </dialog>
+        </dialog>
     )
 }
 

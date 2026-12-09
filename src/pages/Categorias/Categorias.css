@@ -421,3 +421,13 @@
         gap: 10px;
     }
 }
+
+@media (max-width: 769px) {
+    .categories-filters {
+        grid-template-columns: 
+            minmax(0, 1fr)
+            minmax(140px, 200px)
+            minmax(140px, 200px)
+        ;
+    }
+}

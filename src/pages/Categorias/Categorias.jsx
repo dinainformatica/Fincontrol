@@ -57,6 +57,8 @@ function Categorias() {
   const [formError, setFormError] = useState('');
   const [feedback, setFeedback] = useState('');
 
+  const [sortOrder, setSortOrder] = useState('asc');
+
   // Indicadores
   const totalIncome = categories.filter(
     (category) => category.type === 'income'
@@ -84,6 +86,24 @@ function Categorias() {
       return matchesSearch && matchesType;
     }
   );
+
+  const sortedCategories = [...filteredCategories].sort(
+    (a,b) => {
+
+      if(sortOrder === 'asc') {
+
+        return a.name.localeCompare(
+          b.name,
+          'pt-BR'
+        );
+      }
+
+      return b.name.localeCompare(
+        a.name,
+        'pt-BR'
+      )
+    }
+  )
 
   // Abrir formulário de cadastro
   function handleNewCategory() {
@@ -342,6 +362,16 @@ function Categorias() {
               setTypeFilter(event.target.value)
             }
           />
+
+          <Select
+            label="Ordenar por"
+            options={[
+              {value: 'asc', label: 'Nome: A - Z'},
+              {value: 'desc', label: 'Nome: Z - A'}
+            ]}
+            value={sortOrder}
+            onChange={(event) => setSortOrder(event.target.value)}
+          />
         </div>
 
         {/* Estado de carregamento */}
@@ -430,7 +460,7 @@ function Categorias() {
           filteredCategories.length > 0 && (
 
           <div className="categories-list">
-            {filteredCategories.map((category) => {
+            {sortedCategories.map((category) => {
 
               const Icon = CATEGORY_ICONS[category.icon] || Tag;
 

@@ -1,4 +1,4 @@
-import { use, useState } from 'react';
+import { useState } from 'react';
 
 import { useAuth } from '../../hooks/useAuth';
 
@@ -16,7 +16,6 @@ import {
     Settings,
     LogOut,
     X,
-    PiggyBank,
     LoaderCircle
 } from 'lucide-react'
 

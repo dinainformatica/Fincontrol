@@ -2,6 +2,7 @@ import { supabase } from './supabase'
 
 // READ - Consultar categorias
 export async function getCategories(userId) {
+    
     const { data, error } = await supabase 
         .from('categories')
         .select('*')
