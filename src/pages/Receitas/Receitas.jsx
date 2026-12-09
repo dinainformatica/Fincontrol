@@ -1,13 +1,8 @@
-import { TrendingUp } from "lucide-react";
-import PagePlaceholder from "../../components/PagePlaceholder/PagePlaceholder";
+import TransactionPage from '../../components/TransactionsPage/TransactionsPage'
 
 function Receitas() {
     return (
-        <PagePlaceholder
-            title="Receitas"
-            description="Gerencie seus recebimentos mensais"
-            icon={TrendingUp}
-        />
+        <TransactionPage type="income"/>
     )
 }
 
