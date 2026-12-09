@@ -1,0 +1,245 @@
+.select-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.select-group label  {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.select-wrapper {
+    position: relative;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: var(--transition);
+}
+
+.select-wrapper select {
+    width: 100%;
+    min-height: 48px;
+
+    padding: 12px 38px 12px 14px;
+
+    appearance: none;
+    background: transparent;
+    border: none;
+    outline: none;
+
+    border-radius: var(--radius-sm);
+
+    font-size: 14px;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.select-wrapper select:focus-visible {
+    outline: none;
+}
+
+.select-wrapper:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 1.12);
+}
+
+.select-icon {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+
+    transform: translateY(-50%);
+
+    color: var(--text-secondary);
+    pointer-events: none;
+}
+
+.select-wrapper--error {
+    border-color: var(--danger);
+}
+
+.select-error {
+    color: var(--danger);
+    font-size: 12px;
+}
+
+.category-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.category-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.category-form-label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.category-colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.category-color {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+
+    border: 2px solid transparent;
+    border-radius: 50%;
+    
+    color: white;
+
+    transition: var(--transition);
+}
+
+.category-color:hover {
+    transform: scale(1.08);
+}
+
+.category-color.selected {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 3px;
+}
+
+.category-icons {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.category-icon-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 44px;
+
+    background-color: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+
+    color: var(--text-secondary);
+
+    transition: var(--transition);
+}
+
+.category-icon-option:hover,
+.category-icon-option.selected {
+    color: var(--primary-dark);
+    border-color: var(--primary);
+    background-color: var(--primary-light);
+}
+
+.category-color:disabled,
+.category-icon-option:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.category-preview {
+    padding: 16px;
+
+    background-color: var(--background);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-md);
+}
+
+.category-preview-label {
+    display: block;
+
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+
+    margin-bottom: 14px;
+}
+
+.category-preview-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.category-preview-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+
+    border-radius: var(--radius-md);
+}
+
+.category-preview-content strong {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.category-preview-content p {
+    margin-top: 5px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.category-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.category-form-error {
+    padding: 12px;
+
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: var(--radius-sm);
+
+    font-size: 13px;
+    line-height: 1.6;
+    color: #b91c1c;
+}
+
+.category-spinner {
+    animation: category-spin 0.8s linear infinite;
+}
+
+@keyframes category-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 480px) {
+    .category-icons {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .category-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .category-form-actions .button {
+        width: 100%;
+    }
+}

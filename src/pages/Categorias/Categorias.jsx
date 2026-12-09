@@ -1,6 +1,8 @@
 import { useState } from "react";
 
 import {
+  Tags,
+  Tag,
   Plus,
   Search,
   TrendingUp,
@@ -9,7 +11,6 @@ import {
   Trash2,
   LoaderCircle,
   AlertCircle,
-  Tags
 } from 'lucide-react'
 
 import Button from '../../components/Button/Button'
@@ -20,6 +21,7 @@ import Modal from '../../components/Modal/Modal'
 import CategoryForm from '../../components/CategoryForm/CategoryForm'
 
 import { useCategories } from '../../hooks/useCategories'
+
 import { CATEGORY_ICONS } from '../../constants/categories'
 
 import './Categorias.css'
@@ -39,7 +41,8 @@ function Categorias() {
     error,
     reload,
     addCategory,
-    aditCategory
+    editCategory,
+    removeCategory
   } = useCategories();
 
   const [search, setSearch] = useState('');
@@ -67,13 +70,16 @@ function Categorias() {
   // Filtros
   const filteredCategories = categories.filter(
     (category) => {
+
       const matchesSearch = category.name
         .toLocaleLowerCase('pt-BR')
-        .incluedes(
+        .includes(
           search.trim().toLocaleLowerCase('pt-BR')
         );
 
-      const matchesType = typeFilter === 'all' || category.type === typeFilter;
+      const matchesType =
+        typeFilter === 'all' ||
+        category.type === typeFilter;
 
       return matchesSearch && matchesType;
     }
@@ -117,46 +123,56 @@ function Categorias() {
 
     try {
       if (selectedCategory) {
+
         await editCategory(
           selectedCategory.id,
           category
-        )
+        );
 
         setFeedback(
           'Categoria atualizada com sucesso!'
         );
+
       } else {
-        await addCategory(category)
+
+        await addCategory(category);
 
         setFeedback(
           'Categoria cadastrada com sucesso!'
-        )
+        );
       }
 
-      setModalOpen(false)
-      setSelectedCategory(null)
+      setModalOpen(false);
+      setSelectedCategory(null);
+
     } catch (error) {
+
       if (error.code === '23505') {
+
         setFormError(
           'Já existe uma categoria com esse nome e tipo. '
-        )
+        );
+
       } else if (error.code === '23503') {
+
         setFormError(
           'Não foi possível alterar uma categoria vinculada a outros registros.'
         );
+
       } else {
         setFormError(
           'Não foi possível salvar a categoria. Tente novamente.'
-        )
+        );
       }
+
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
   }
 
   // Solicitar confirmação de exclusão
-  function handleDeleteCategory(categpry) {
-    setDeleteTarget(categpry)
+  function handleDeleteCategory(category) {
+    setDeleteTarget(category)
     setFormError('')
     setFeedback('')
   }
@@ -184,17 +200,23 @@ function Categorias() {
 
       setDeleteTarget(null);
 
-      setFeedback('Categoria excluída com sucesso!')
+      setFeedback('Categoria excluída com sucesso!');
+
     } catch (error) {
+
       if (error.code === '23503') {
+
         setFormError(
           'Esta categoria está vinculada a lançamentos financeiros e não pode ser excluída.'
-        )
+        );
+
       } else {
+
         setFormError(
           'Não foi possível excluir categoria.'
-        )
+        );
       }
+
     } finally {
       setSubmitting(false)
     }
@@ -209,6 +231,7 @@ function Categorias() {
           <h1>Categorias</h1>
 
           <p>Organize suas receitas e despesas.</p>
+
         </div>
 
         <Button
@@ -224,7 +247,9 @@ function Categorias() {
       {/* Cartões de resumo */}
 
       <div className="categories-summary">
+
         <div className="category-summary-card">
+
           <div className="category-summary-icon total">
             <Tags size={23} />
           </div>
@@ -239,6 +264,7 @@ function Categorias() {
         </div>
 
         <div className="category-summary-card">
+
           <div className="category-summary-icon income">
             <TrendingUp size={23} />
           </div>
@@ -253,6 +279,7 @@ function Categorias() {
         </div>
 
         <div className="category-summary-card">
+
           <div className="category-summary-icon expense">
             <TrendingDown size={23} />
           </div>
@@ -266,256 +293,296 @@ function Categorias() {
           </div>
         </div>
 
-
-        {/* Mensagem de sucesso */}
-        {feedback && (
-          <div className="categories-feedback" role="status">
-
-            <span>{feedback}</span>
-
-            <button
-              type="button"
-              onClick={() => setFeedback('')}
-            >
-              Fechar
-            </button>
-          </div>
-        )}
-
-        {/* Listagem */}
-        <div className="categories-panel">
-          <div className="categories-panel-heading">
-            <h2>Minhas categorias</h2>
-
-            <span>
-              {filteredCategories.length} registro(s)
-            </span>
-          </div>
-
-          <div className="categories-filters">
-
-            <Input
-              label="Pesquisar"
-              icon={Search}
-              placeholder="Pesquisar categoria..."
-              value={(event) => setSearch(event.target.value)}
-            />
-
-            <Select
-              label="Filtrar por tipo"
-              options={filterOptions}
-              value={typeFilter}
-              onChange={(event) => setTypeFilter(event.target.value)}
-            />
-          </div>
-
-          {/* Estado de carregamento */}
-          {loading && (
-            <div className="categories-state" role="status">
-              <LoaderCircle size={32} className="category-spinner" />
-
-              <p>Carregando categorias...</p>
-            </div>
-          )}
-
-          {/* Estado de erro */}
-          {!loading && error && (
-            <div className="categories-state" role="alert">
-
-              <AlertCircle size={36} />
-
-              <p>{error}</p>
-
-              <Button onClick={reload}>
-                Tentar novamente
-              </Button>
-            </div>
-          )}
+      </div>
 
 
-          {/* Estado vazio */}
-          {!loading && !error && filteredCategories.length === 0 && (
-            <div className="categories-state">
-              <div className="categories-empty-icon">
-                <Tags size={32} />
-              </div>
+      {/* Mensagem de sucesso */}
+      {feedback && (
+        <div className="categories-feedback" role="status">
 
-              <h3>
-                {categories.length === 0
-                  ? 'Nenhuma categoria cadastrada'
-                  : 'Nenhuma categoria encontrada'
-                }
-              </h3>
+          <span>{feedback}</span>
 
-              <p>
-                {categories.length === 0
-                  ? 'Crie sua primeira categoria para começar.'
-                  : 'Tente alterar os filtros da pesquisa'
-                }
-              </p>
+          <button
+            type="button"
+            onClick={() => setFeedback('')}
+          >
+            Fechar
+          </button>
+        </div>
+      )}
 
-              {categories.length === 0 ? (
-                <Button onClick={handleNewCategory}>
-                  <Plus size={18} />
-                  Criar categoria
-                </Button>
-              ) : (
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setSearch('');
-                    setTypeFilter('all')
-                  }}
-                >
-                  Limpar filtros
-                </Button>
-              )}
-            </div>
-          )}
+      {/* Listagem */}
+      <div className="categories-panel">
 
-          {/* Categorias cadastradas */}
-          {!loading && !error && filteredCategories.length > 0 && (
-            <div className="categories-list">
-              {filteredCategories.map((categories) => {
-                const Icon = CATEGORY_ICONS[category.icon] || Tag;
+        <div className="categories-panel-heading">
 
-                return (
-                  <div className="category-item" key={category.id}>
+          <h2>Minhas categorias</h2>
 
-                    <div className="category-item-info">
-                      <div className="category-item-icon"
-                        style={{
-                          color: category.color,
-                          backgroundColor: `${category.color}19`
-                        }}>
-                        <Icon size={23} />
-                      </div>
-
-                      <div className="category-item-details">
-                        <strong>
-                          {category.name}
-                        </strong>
-
-                        <span className={`category-type ${category.type
-                          }`}>
-
-                          {category.type === 'income' ? 'Receita' : 'Despesa'}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="category-item-actions">
-                      <button
-                        className="category-action-edit"
-                        aria-label={`Editar ${category.name}`}
-                        title="Editar categoria"
-                        onClick={() => handleEditCategory(category)}
-                      >
-                        <Pencil size={18} />
-                      </button>
-
-                      <button
-                        type="button"
-                        className="category-action delete"
-                        aria-label={`Excluir ${category.name}`}
-                        title="Excluir categoria"
-                        onClick={() => handleDeleteCategory(category)}
-                      >
-                        <Trash2 size={18} />
-                      </button>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          )}
+          <span>
+            {filteredCategories.length} registro(s)
+          </span>
 
         </div>
 
-        {/* Modal de cadastro e edição */}
-        <Modal
-          isOpen={modalOpen}
-          onClose={closeModal}
-          busy={submitting}
-          title={
-            selectedCategory
-              ? 'Editar categoria'
-              : 'Nova categoria'
-          }
-        >
-          {modalOpen && (
-            <CategoryForm
-              key={selectedCategory?.id || 'new'}
-              category={selectedCategory}
-              onSubmit={handleSave}
-              onCancel={closeModal}
-              submitting={submitting}
-              error={formError}
-            />
-          )}
+        <div className="categories-filters">
 
-          {/* Modal de confirmação da exclusão */}
-
-          <Modal
-            isOpen={Boolean(deleteTarget)}
-            onClose={closeDeleteModal}
-            title="Excluir categoria"
-            size="sm"
-            busy={submitting}
+          <Input
+            label="Pesquisar"
+            icon={Search}
+            placeholder="Pesquisar categoria..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
           />
 
-          <div className="category-delete-content">
-            <div className="category-delete-icon">
-              <Trash2 size={28} />
+          <Select
+            label="Filtrar por tipo"
+            options={filterOptions}
+            value={typeFilter}
+            onChange={(event) => 
+              setTypeFilter(event.target.value)
+            }
+          />
+        </div>
+
+        {/* Estado de carregamento */}
+
+        {loading && (
+          <div className="categories-state" role="status">
+
+            <LoaderCircle 
+              size={32} 
+              className="category-spinner" 
+            />
+
+            <p>Carregando categorias...</p>
+
+          </div>
+        )}
+
+        {/* Estado de erro */}
+        {!loading && error && (
+
+          <div className="categories-state" role="alert">
+
+            <AlertCircle size={36} />
+
+            <p>{error}</p>
+
+            <Button onClick={reload}>
+              Tentar novamente
+            </Button>
+
+          </div>
+        )}
+
+
+        {/* Estado vazio */}
+        {!loading && !error && filteredCategories.length === 0 && (
+
+          <div className="categories-state">
+
+            <div className="categories-empty-icon">
+              <Tags size={32} />
             </div>
 
-            <h3>Deseja excluir esta categoria?</h3>
+            <h3>
+              {categories.length === 0
+                ? 'Nenhuma categoria cadastrada'
+                : 'Nenhuma categoria encontrada'
+              }
+            </h3>
 
             <p>
-              A categoria{' '}
-              <strong>{deleteTarget?.name}</strong>{' '}
-              será removida permanentemente.
-              Esta ação não pode ser desfeita.
+              {categories.length === 0
+                ? 'Crie sua primeira categoria para começar.'
+                : 'Tente alterar os filtros da pesquisa'
+              }
             </p>
 
-            {formError && (
-              <div className="category-form-error" role="alert">
-                {formError}
-              </div>
-            )}
+            {categories.length === 0 ? (
 
-            <div className="category-form-actions">
+              <Button onClick={handleNewCategory}>
+                <Plus size={18} />
+                Criar categoria
+              </Button>
+
+            ) : (
+
               <Button
                 variant="secondary"
-                onClick={closeDeleteModal}
-                disabled={submitting}
+                onClick={() => {
+                  setSearch('');
+                  setTypeFilter('all')
+                }}
               >
-                Cancelar
+                Limpar filtros
               </Button>
 
-              <Button
-                variant="danger"
-                onClick={confirmDelete}
-                disabled={submitting}
-              >
-                {submitting ? (
-                  <>
-                    <LoaderCircle size={18} className="category-spinner" />
-                  </>
-                ) : (
-                  <>
-                    <Trash2 size={18} />
-                    Excluir
-                  </>
-                )}
-              </Button>
-            </div>
+            )}
+
           </div>
 
-        </Modal>
+        )}
+
+        {/* Categorias cadastradas */}
+        {!loading && 
+          !error && 
+          filteredCategories.length > 0 && (
+
+          <div className="categories-list">
+            {filteredCategories.map((category) => {
+
+              const Icon = CATEGORY_ICONS[category.icon] || Tag;
+
+              return (
+                <div className="category-item" key={category.id}>
+
+                  <div className="category-item-info">
+
+                    <div className="category-item-icon"
+                      style={{
+                        color: category.color,
+                        backgroundColor: `${category.color}19`
+                      }}>
+
+                      <Icon size={23} />
+                    </div>
+
+                    <div className="category-item-details">
+                      <strong>
+                        {category.name}
+                      </strong>
+
+                      <span className={`category-type ${category.type
+                        }`}>
+
+                        {category.type === 'income' ? 'Receita' : 'Despesa'}
+
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="category-item-actions">
+                    <button
+                      className="category-action edit"
+                      aria-label={`Editar ${category.name}`}
+                      title="Editar categoria"
+                      onClick={() => handleEditCategory(category)}
+                    >
+                      <Pencil size={18} />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="category-action delete"
+                      aria-label={`Excluir ${category.name}`}
+                      title="Excluir categoria"
+                      onClick={() => handleDeleteCategory(category)}
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
 
       </div>
-    </section>
+
+      {/* Modal de cadastro e edição */}
+      <Modal
+        isOpen={modalOpen}
+        onClose={closeModal}
+        busy={submitting}
+        title={
+          selectedCategory
+            ? 'Editar categoria'
+            : 'Nova categoria'
+        }
+      >
+
+        {modalOpen && (
+
+          <CategoryForm
+            key={selectedCategory?.id || 'new'}
+            category={selectedCategory}
+            onSubmit={handleSave}
+            onCancel={closeModal}
+            submitting={submitting}
+            error={formError}
+          />
+        )}
+      
+      </Modal>
+
+        {/* Modal de confirmação da exclusão */}
+
+        <Modal
+          isOpen={Boolean(deleteTarget)}
+          onClose={closeDeleteModal}
+          title="Excluir categoria"
+          size="sm"
+          busy={submitting}
+        >
+
+        <div className="category-delete-content">
+          <div className="category-delete-icon">
+            <Trash2 size={28} />
+          </div>
+
+          <h3>Deseja excluir esta categoria?</h3>
+
+          <p>
+            A categoria{' '}
+            <strong>{deleteTarget?.name}</strong>{' '}
+            será removida permanentemente.
+            Esta ação não pode ser desfeita.
+          </p>
+
+          {formError && (
+            <div className="category-form-error" role="alert">
+              {formError}
+            </div>
+          )}
+
+          <div className="category-form-actions">
+
+            <Button
+              variant="secondary"
+              onClick={closeDeleteModal}
+              disabled={submitting}
+            >
+              Cancelar
+            </Button>
+
+            <Button
+              variant="danger"
+              onClick={confirmDelete}
+              disabled={submitting}
+            >
+
+              {submitting ? (
+                <>
+                  <LoaderCircle 
+                    size={18} 
+                    className="category-spinner" 
+                  />
+                  Excluindo...
+                </>
+              ) : (
+                <>
+                  <Trash2 size={18} />
+                  Excluir
+                </>
+              )}
+            </Button>
+          </div>
+        </div>
+
+      </Modal>
+
+    </section >
   );
 }
 
