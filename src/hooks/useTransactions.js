@@ -11,7 +11,7 @@ import {
 
 import {
     toLocaleDateString
-} from '../utils/currency'
+} from '../utils/dates'
 
 import { toCents } from "../utils/currency";
 
