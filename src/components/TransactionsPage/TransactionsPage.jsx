@@ -1,5 +1,5 @@
-import { use, useState } from "react"
-import { Link } from "react-router"
+import { useState } from 'react';
+import { Link } from 'react-router';
 
 import {
     Plus,
@@ -14,32 +14,38 @@ import {
     Undo2,
     LoaderCircle,
     AlertCircle,
-    ArrowLeftRight,
-    Pen
-} from "lucide-react"
+    ArrowLeftRight
+} from 'lucide-react';
 
 import Button from '../Button/Button';
-import Modal from '../Modal/Modal'
-import Select from '../Select/Select'
+import Modal from '../Modal/Modal';
+import Select from '../Select/Select';
 
-import TransactionForm from '../TransactionForm/TransactionForm'
+import TransactionForm from
+    '../TransactionForm/TransactionForm';
 
-import { useCategories } from '../../hooks/useCategories'
+import { useCategories } from '../../hooks/useCategories';
 
-import { useTransactions } from '../../hooks/useTransactions';
+import {
+    useTransactions
+} from '../../hooks/useTransactions';
 
 import {
     formatCurrency
 } from '../../utils/currency';
 
-import { formatDate, isOverdue } from "../../utils/dates";
+import {
+    formatDate,
+    isOverdue
+} from '../../utils/dates';
 
-import { CATEGORY_ICONS } from '../../constants/categories'
+import {
+    CATEGORY_ICONS
+} from '../../constants/categories';
 
-import './TransactionsPage.css'
+import './TransactionsPage.css';
 
-
-function TransactionPage({ type }) {
+function TransactionsPage({ type }) {
 
     const isIncome = type === 'income';
 
@@ -77,7 +83,9 @@ function TransactionPage({ type }) {
     });
 
     // Carregar lançamentos
+
     const {
+
         transactions,
         summary,
         loading,
@@ -87,79 +95,112 @@ function TransactionPage({ type }) {
         editTransaction,
         removeTransaction,
         toggleTransactionStatus
+
     } = useTransactions(type, year, month);
 
     // Carregar categorias
+
     const {
+
         categories,
         loading: categoriesLoading,
         error: categoriesError,
         reload: reloadCategories
+
     } = useCategories();
 
     const availableCategories = categories.filter(
+
         (category) => category.type === type
+
     );
 
     // Estados da interface
-    const [statusFilter, setStatusFilter] = useState('all');
+
+    const [statusFilter, setStatusFilter] =
+        useState('all');
 
     const [modalOpen, setModalOpen] = useState(false);
-    const [seletedTransaction, setSelectedTransaction] = useState(null);
-    const [deleteTarget, setDeletTarget] = useState(null);
 
-    const [submitting, setSubmitting] = useState(false);
-    const [processingId, setProcessingId] = useState(null);
+    const [selectedTransaction, setSelectedTransaction] =
+        useState(null);
+
+    const [deleteTarget, setDeleteTarget] =
+        useState(null);
+
+    const [submitting, setSubmitting] =
+        useState(false);
+
+    const [processingId, setProcessingId] =
+        useState(null);
 
     const [formError, setFormError] = useState('');
-    const [actionError, setActionError] = useState('')
+    const [actionError, setActionError] = useState('');
     const [feedback, setFeedback] = useState('');
 
     const busy = submitting || Boolean(processingId);
 
     // Filtrar por situação
+
     const filteredTransactions = transactions.filter(
+
         (transaction) => {
+
             if (statusFilter === 'overdue') {
+
                 return isOverdue(transaction);
+
             }
 
             return (
-                statusFilter === 'all' || transaction.status === statusFilter
+                statusFilter === 'all' ||
+                transaction.status === statusFilter
             );
+
         }
+
     );
 
-
     // Abrir formulário de cadastro
+
     function handleNew() {
-        setSelectedTransaction(null)
-        setFormError('')
-        setActionError('')
-        setFeedback('')
-        setModalOpen(true)
+
+        setSelectedTransaction(null);
+        setFormError('');
+        setActionError('');
+        setFeedback('');
+        setModalOpen(true);
+
     }
 
     // Abrir formulário de edição
+
     function handleEdit(transaction) {
-        setFormError('')
-        setActionError('')
-        setFeedback('')
-        setModalOpen(true)
+
+        setSelectedTransaction(transaction);
+        setFormError('');
+        setActionError('');
+        setFeedback('');
+        setModalOpen(true);
+
     }
 
     function closeModal() {
+
         if (submitting) {
-            return
+            return;
         }
 
-        setModalOpen(false)
-        setSelectedTransaction(null)
-        setFormError('')
+        setModalOpen(false);
+        setSelectedTransaction(null);
+        setFormError('');
+
     }
 
     // Salvar lançamento
+
     async function handleSave(transaction) {
+
         if (busy) {
             return;
         }
@@ -168,109 +209,154 @@ function TransactionPage({ type }) {
         setFormError('');
 
         try {
-            if (seletedTransaction) {
+
+            if (selectedTransaction) {
+
                 await editTransaction(
-                    seletedTransaction.id,
+                    selectedTransaction.id,
                     transaction
                 );
 
                 setFeedback('Lançamento atualizado com sucesso!');
+
             } else {
+
                 await addTransaction(transaction);
 
-                setFeedback('Lançamento cadastro com sucesso!');
+                setFeedback('Lançamento cadastrado com sucesso!');
+
             }
 
-            setModalOpen(false)
+            setModalOpen(false);
+            setSelectedTransaction(null);
+
         } catch (error) {
+
             if (error.code === '23503') {
+
                 setFormError(
                     'A categoria selecionada não está mais disponível.'
                 );
+
             } else {
+
                 setFormError(
                     'Não foi possível salvar o lançamento.'
                 );
+
             }
+
         } finally {
-            setSubmitting(false)
+
+            setSubmitting(false);
+
         }
+
     }
 
+    // Alterar situação
 
-    // Alterar situação 
     async function handleToggleStatus(transaction) {
+
         if (busy) {
-            return
+            return;
         }
 
         setProcessingId(transaction.id);
         setActionError('');
-        setFeedback();
+        setFeedback('');
 
         try {
+
             await toggleTransactionStatus(transaction);
 
             setFeedback(
+
                 transaction.status === 'completed'
+
                     ? 'Lançamento marcado como pendente.'
+
                     : isIncome
+
                         ? 'Receita marcada como recebida!'
+
                         : 'Despesa marcada como paga!'
+
             );
+
         } catch {
+
             setActionError(
                 'Não foi possível atualizar a situação.'
             );
+
         } finally {
+
             setProcessingId(null);
+
         }
+
     }
 
-    // Excluir lançamento 
+    // Excluir lançamento
+
     function handleDelete(transaction) {
-        setDeletTarget(transaction);
+
+        setDeleteTarget(transaction);
         setFormError('');
-        setActionError('')
-        setFeedback('')
+        setActionError('');
+        setFeedback('');
+
     }
 
     function closeDeleteModal() {
+
         if (submitting) {
             return;
         }
 
-        setDeletTarget(null);
-        setFormError('')
+        setDeleteTarget(null);
+        setFormError('');
+
     }
 
     async function confirmDelete() {
+
         if (!deleteTarget || busy) {
             return;
         }
 
-        setSubmitting(true)
+        setSubmitting(true);
         setFormError('');
 
         try {
+
             await removeTransaction(deleteTarget.id);
 
-            setDeletTarget(null);
+            setDeleteTarget(null);
 
             setFeedback(
-                'Lançamento excluido com sucesso!'
+                'Lançamento excluído com sucesso!'
             );
+
         } catch {
+
             setFormError(
                 'Não foi possível excluir o lançamento.'
             );
+
         } finally {
-            setSubmitting(false)
+
+            setSubmitting(false);
+
         }
+
     }
 
     // Cartões financeiros
+
     const summaryCards = [
+
         {
             label: 'Total previsto',
             value: summary.total,
@@ -279,7 +365,7 @@ function TransactionPage({ type }) {
         },
 
         {
-            label: `Total ${completedLabel.toLocaleLowerCase()}`,
+            label: `Total ${completedLabel.toLowerCase()}`,
             value: summary.completed,
             icon: CheckCircle2,
             className: 'completed'
@@ -291,24 +377,32 @@ function TransactionPage({ type }) {
             icon: Clock,
             className: 'pending'
         }
-    ];
 
+    ];
 
     return (
         <section className="transactions-page">
+
             {/* Cabeçalho */}
+
             <div className="transactions-heading">
+
                 <div>
-                    <h1>
-                        {pageTitle}
-                    </h1>
+
+                    <h1>{pageTitle}</h1>
 
                     <p>
+
                         {isIncome
-                            ? 'Gerencie seus recebimentos mensais'
+
+                            ? 'Gerencie seus recebimentos mensais.'
+
                             : 'Controle suas contas e pagamentos.'
+
                         }
+
                     </p>
+
                 </div>
 
                 <Button
@@ -322,60 +416,81 @@ function TransactionPage({ type }) {
                         availableCategories.length === 0
                     }
                 >
-                    <Plus size={19}/>
+
+                    <Plus size={19} />
+
                     Nova {singular}
+
                 </Button>
+
             </div>
 
             {/* Período selecionado */}
+
             <div className="transactions-period">
 
                 <CalendarDays size={19} />
 
-                <span>
-                    {currentMonth}
-                </span>
+                <span>{currentMonth}</span>
+
             </div>
 
             {/* Indicadores */}
+
             <div className="transactions-summary">
+
                 {summaryCards.map((card) => {
+
                     const Icon = card.icon;
 
                     return (
-                        <div className="transaction-summary-card" key={card.label}>
 
-                            <div className={`transaction-summary-icon ${card.className}`}>
-                                <Icon size={24}/>
+                        <div
+                            className="transaction-summary-card"
+                            key={card.label}
+                        >
+
+                            <div
+                                className={`transaction-summary-icon ${card.className
+                                    }`}
+                            >
+                                <Icon size={24} />
                             </div>
 
                             <div className="transaction-summary-info">
-                                <span>
-                                    {card.label}
-                                </span>
 
-                                <strong>
-                                    {card.className}
+                                <span>{card.label}</span>
 
-                                     {loading || error 
-                                    ? '-'
-                                    : formatCurrency(card.value)
-                                }
+                                <strong className={card.className}>
+
+                                    {loading || error
+                                        ? '—'
+                                        : formatCurrency(card.value)}
+
                                 </strong>
+
                             </div>
+
                         </div>
+
                     );
+
                 })}
+
             </div>
 
             {/* Mensagens */}
+
             {feedback && (
-                <div className="transactions-feedback" role="status">
+
+                <div
+                    className="transactions-feedback"
+                    role="status"
+                >
+
                     <CheckCircle2 size={19} />
 
-                    <span>
-                        {feedback}
-                    </span>
+                    <span>{feedback}</span>
 
                     <button
                         type="button"
@@ -383,20 +498,24 @@ function TransactionPage({ type }) {
                     >
                         Fechar
                     </button>
+
                 </div>
+
             )}
 
             {actionError && (
+
                 <div className="transaction-error" role="alert">
                     {actionError}
                 </div>
+
             )}
 
             {categoriesError && (
+
                 <div className="transaction-error" role="alert">
-                    <p>
-                        {categoriesError}
-                    </p>
+
+                    <p>{categoriesError}</p>
 
                     <Button
                         variant="secondary"
@@ -404,114 +523,144 @@ function TransactionPage({ type }) {
                     >
                         Tentar novamente
                     </Button>
+
                 </div>
+
             )}
 
             {/* Aviso caso não existam categorias */}
+
             {!categoriesLoading &&
                 !categoriesError &&
                 availableCategories.length === 0 && (
+
                     <div className="transactions-warning">
+
                         <AlertCircle size={22} />
 
                         <div>
+
                             <strong>
                                 Nenhuma categoria de {singular} cadastrada.
                             </strong>
 
                             <p>
-                                Cadastre uma categoria anted de adicionar seus lançamentos.
+
+                                Cadastre uma categoria antes de adicionar
+                                seus lançamentos.
+
                             </p>
 
                             <Link to="/categorias">
+
                                 Gerenciar categorias
+
                             </Link>
+
                         </div>
+
                     </div>
+
                 )}
 
-                {/* Painel de lançamentos */}
-                <div className="transactions-panel">
-                    <div className="transactions-panel-heading">
+            {/* Painel de lançamentos */}
 
-                        <div>
-                            <h2>Meus lançamentos</h2>
+            <div className="transactions-panel">
 
-                            <p>
-                                {filteredTransactions.length} registro(s)
-                            </p>
-                        </div>
+                <div className="transactions-panel-heading">
 
-                        <div className="transactions-status-filter">
-                            <Select
-                                label="Situação"
-                                options={[
-                                    {
-                                        value: 'all',
-                                        label: 'Todas'
-                                    },
+                    <div>
 
-                                    {
-                                        value: 'completed',
-                                        label: isIncome
-                                            ? 'Recebidos'
-                                            : 'Pagos'
-                                    },
+                        <h2>Meus lançamentos</h2>
 
-                                    {
-                                        value: 'pending',
-                                        label: 'Pendentes'
-                                    },
+                        <p>
+                            {filteredTransactions.length} registro(s)
+                        </p>
 
-                                    {
-                                        value: 'overdue',
-                                        label: 'Atrasados'
-                                    }
-                                ]}
-                                value={statusFilter}
-                                onChange={(event) => 
-                                    setStatusFilter(event.target.value)
-                                }
-                            />
-
-                        </div>
                     </div>
 
-                    {/* Carregamento */}
-                    
-                    {loading && (
-                        <div className="transactions-state" role="status">
-                        
+                    <div className="transactions-status-filter">
+
+                        <Select
+                            label="Situação"
+                            options={[
+
+                                {
+                                    value: 'all',
+                                    label: 'Todas'
+                                },
+
+                                {
+                                    value: 'completed',
+                                    label: isIncome
+                                        ? 'Recebidos'
+                                        : 'Pagos'
+                                },
+
+                                {
+                                    value: 'pending',
+                                    label: 'Pendentes'
+                                },
+
+                                {
+                                    value: 'overdue',
+                                    label: 'Atrasados'
+                                }
+
+                            ]}
+                            value={statusFilter}
+                            onChange={(event) =>
+                                setStatusFilter(event.target.value)
+                            }
+                        />
+
+                    </div>
+
+                </div>
+
+                {/* Carregamento */}
+
+                {loading && (
+
+                    <div className="transactions-state" role="status">
+
                         <LoaderCircle
                             className="transaction-spinner"
                             size={32}
                         />
 
                         <p>Carregando lançamentos...</p>
+
                     </div>
 
-                    )}
+                )}
 
-                     {/* Erro */}
-                     {!loading && error && (
+                {/* Erro */}
 
-                        <div className="transactions-state" role="alert">
+                {!loading && error && (
 
-                            <AlertCircle size={32} />
+                    <div className="transactions-state" role="alert">
 
-                            <p>
-                                {error}
-                            </p>
+                        <AlertCircle size={32} />
 
-                            <Button onClick={reload}>
-                                Tentar novamente
-                            </Button>
-                        </div>
-                     )}
+                        <p>{error}</p>
 
-                     {/* Estado vazio */}
-                     {!loading && !error && filteredTransactions.length === 0 && (
+                        <Button onClick={reload}>
+                            Tentar novamente
+                        </Button>
+
+                    </div>
+
+                )}
+
+                {/* Estado vazio */}
+
+                {!loading &&
+                    !error &&
+                    filteredTransactions.length === 0 && (
+
                         <div className="transactions-state">
+
                             <div className="transactions-empty-icon">
                                 <ArrowLeftRight size={32} />
                             </div>
@@ -519,186 +668,391 @@ function TransactionPage({ type }) {
                             <h3>Nenhum lançamento encontrado</h3>
 
                             <p>
+
                                 {transactions.length === 0
-                                    ? 'Você ainda não possui lançamentos nesse mês.'
+
+                                    ? 'Você ainda não possui lançamentos neste mês.'
+
                                     : 'Tente alterar o filtro de situação.'
+
                                 }
+
                             </p>
 
                             {transactions.length === 0 ? (
+
                                 <Button
                                     onClick={handleNew}
                                     disabled={
-                                        busy || 
+                                        busy ||
                                         categoriesLoading ||
                                         Boolean(categoriesError) ||
                                         availableCategories.length === 0
                                     }
                                 >
-                                    <Plus size={18}/>
+
+                                    <Plus size={18} />
+
                                     Nova {singular}
+
                                 </Button>
+
                             ) : (
+
                                 <Button
                                     variant="secondary"
                                     onClick={() => setStatusFilter('all')}
                                 >
                                     Limpar filtro
                                 </Button>
+
                             )}
+
                         </div>
-                     )}
 
-                     {/* Listagem */}
+                    )}
 
-                     {!loading && !error && filteredTransactions.length > 0 && (
+                {/* Listagem */}
+
+                {!loading &&
+                    !error &&
+                    filteredTransactions.length > 0 && (
+
                         <div className="transactions-list">
+
                             {filteredTransactions.map((transaction) => {
 
-                                const Icon = CATEGORY_ICONS[
+                                const Icon =
+                                    CATEGORY_ICONS[
                                     transaction.category?.icon
-                                ] || Tag;
+                                    ] || Tag;
 
-                                const categoryColor = transaction.category?.color || '#64748b';
+                                const categoryColor =
+                                    transaction.category?.color || '#64748b';
 
-                                const completed = transaction.status === 'completed';
+                                const completed =
+                                    transaction.status === 'completed';
 
                                 const overdue = isOverdue(transaction);
 
                                 const statusClass = completed
+
                                     ? 'completed'
+
                                     : overdue
+
                                         ? 'overdue'
+
                                         : 'pending';
 
                                 const statusLabel = completed
+
                                     ? completedLabel
+
                                     : overdue
+
                                         ? 'Atrasado'
+
                                         : 'Pendente';
 
-                                    return (
-                                        <article
-                                            className="transaction-item"
-                                            key={transaction.id}
-                                        >
-                                            <div className="transaction-item-info">
-                                                <div    className="transaction-item-icon"
-                                                    style={{
-                                                        color: categoryColor,
-                                                        backgroundColor: `${categoryColor}19`
-                                                    }}
-                                                >
-                                                    <Icon size={24}/>
-                                                </div>
+                                return (
 
-                                                <div className="transaction-item-details">
-                                                    <h3>
-                                                        {transaction.description}
-                                                    </h3>
+                                    <article
+                                        className="transaction-item"
+                                        key={transaction.id}
+                                    >
 
-                                                    <span>
-                                                        {transaction.category?.name}
-                                                    </span>
+                                        <div className="transaction-item-info">
 
-                                                    <div className="transaction-item-date">
-                                                        <CalendarDays size={13} />
+                                            <div
+                                                className="transaction-item-icon"
+                                                style={{
+                                                    color: categoryColor,
+                                                    backgroundColor:
+                                                        `${categoryColor}19`
+                                                }}
+                                            >
 
-                                                        {formatDate(transaction.due_date)}
-                                                    </div>
+                                                <Icon size={24} />
 
-                                                    {completed && (
-                                                        <small>
-                                                            {completedLabel} em{' '}
-
-                                                            {formatDate(transaction.payment_date)}
-                                                        </small>
-                                                    )}
-                                                </div>
                                             </div>
 
-                                            <div className="transaction-item-finance">
-                                                <strong
-                                                    className={isIncome
+                                            <div className="transaction-item-details">
+
+                                                <h3>
+                                                    {transaction.description}
+                                                </h3>
+
+                                                <span>
+                                                    {transaction.category?.name}
+                                                </span>
+
+                                                <div className="transaction-item-date">
+
+                                                    <CalendarDays size={13} />
+
+                                                    {formatDate(transaction.due_date)}
+
+                                                </div>
+
+                                                {completed && (
+
+                                                    <small>
+
+                                                        {completedLabel} em{' '}
+
+                                                        {formatDate(
+                                                            transaction.payment_date
+                                                        )}
+
+                                                    </small>
+
+                                                )}
+
+                                            </div>
+
+                                        </div>
+
+                                        <div className="transaction-item-finance">
+
+                                            <strong
+                                                className={
+                                                    isIncome
                                                         ? 'income-amount'
                                                         : 'expense-amount'
-                                                    }
-                                                >
-                                                    {formatCurrency(transaction.amount)}
-                                                </strong>
+                                                }
+                                            >
 
-                                                <span className={`transaction-status ${statusClass}`}>
-                                                    {statusLabel}
-                                                </span>
-                                            </div>
+                                                {formatCurrency(transaction.amount)}
 
-                                            <div className="transaction-item-actions">
-                                                <button
-                                                    type="button"
-                                                    className="transaction-action toggle"
-                                                    title={completed
+                                            </strong>
+
+                                            <span
+                                                className={`transaction-status ${statusClass
+                                                    }`}
+                                            >
+
+                                                {statusLabel}
+
+                                            </span>
+
+                                        </div>
+
+                                        <div className="transaction-item-actions">
+
+                                            <button
+                                                type="button"
+                                                className="transaction-action toggle"
+                                                title={
+                                                    completed
                                                         ? 'Marcar como pendente'
-                                                        : `Marcar como ${completedLabel.toLocaleLowerCase()}`
-                                                    }
-                                                    aria-label={
-                                                        completed
-                                                            ? 'Marcar como pendente'
-                                                            : `Marcar como ${completedLabel.toLocaleLowerCase()}`
-                                                    }
-                                                    disabled={busy}
-                                                    onClick={() => 
-                                                        handleToggleStatus(transaction)
-                                                    }
-                                                >
-                                                    {processingId === transaction.id ? (
-                                                        <LoaderCircle
-                                                            size={18}
-                                                            className="transaction-spinner"
-                                                        />
-                                                    ) : completed ? (
-                                                        <Undo2 size={18} />
-                                                    ) : (
-                                                        <Check size={18}/>
-                                                    )}
-                                                </button>
+                                                        : `Marcar como ${completedLabel.toLowerCase()}`
+                                                }
+                                                aria-label={
+                                                    completed
+                                                        ? 'Marcar como pendente'
+                                                        : `Marcar como ${completedLabel.toLowerCase()}`
+                                                }
+                                                disabled={busy}
+                                                onClick={() =>
+                                                    handleToggleStatus(transaction)
+                                                }
+                                            >
 
-                                                <button
-                                                    type="button"
-                                                    className="transaction-action edit"
-                                                    aria-label="Editar lançamento"
-                                                    title="Editar lançamento"
-                                                    disabled={
-                                                        busy ||
-                                                        categoriesLoading ||
-                                                        Boolean(categoriesError)
-                                                    }
-                                                    onClick={() => handleEdit(transaction)}
-                                                >
-                                                    <Pencil size={18}/>
-                                                </button>
+                                                {processingId === transaction.id ? (
 
-                                                <button
-                                                    type="button"
-                                                    className="transaction-action delete"
-                                                    aria-label="Excluir lançamento"
-                                                    title="Excluir lançamento"
-                                                    disabled={busy}
-                                                    onClick={() => handleDelete(transaction)}
-                                                >
-                                                    <Trash2 size={18}/>
-                                                </button>
-                                            </div>
-                                        </article>
-                                    )
+                                                    <LoaderCircle
+                                                        size={18}
+                                                        className="transaction-spinner"
+                                                    />
+
+                                                ) : completed ? (
+
+                                                    <Undo2 size={18} />
+
+                                                ) : (
+
+                                                    <Check size={18} />
+
+                                                )}
+
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className="transaction-action edit"
+                                                aria-label="Editar lançamento"
+                                                title="Editar lançamento"
+                                                disabled={
+                                                    busy ||
+                                                    categoriesLoading ||
+                                                    Boolean(categoriesError)
+                                                }
+                                                onClick={() =>
+                                                    handleEdit(transaction)
+                                                }
+                                            >
+
+                                                <Pencil size={18} />
+
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className="transaction-action delete"
+                                                aria-label="Excluir lançamento"
+                                                title="Excluir lançamento"
+                                                disabled={busy}
+                                                onClick={() =>
+                                                    handleDelete(transaction)
+                                                }
+                                            >
+
+                                                <Trash2 size={18} />
+
+                                            </button>
+
+                                        </div>
+
+                                    </article>
+
+                                );
+
                             })}
+
                         </div>
-                     )}
+
+                    )}
+
+            </div>
+
+            {/* Modal de cadastro e edição */}
+
+            <Modal
+                isOpen={modalOpen}
+                onClose={closeModal}
+                busy={submitting}
+                title={
+                    selectedTransaction
+
+                        ? `Editar ${singular}`
+
+                        : `Nova ${singular}`
+                }
+            >
+
+                {modalOpen && (
+
+                    <TransactionForm
+                        key={selectedTransaction?.id || 'new'}
+                        type={type}
+                        transaction={selectedTransaction}
+                        categories={availableCategories}
+                        onSubmit={handleSave}
+                        onCancel={closeModal}
+                        submitting={submitting}
+                        error={formError}
+                    />
+
+                )}
+
+            </Modal>
+
+            {/* Modal de exclusão */}
+
+            <Modal
+                isOpen={Boolean(deleteTarget)}
+                onClose={closeDeleteModal}
+                busy={submitting}
+                title={`Excluir ${singular}`}
+                size="sm"
+            >
+
+                <div className="transaction-delete-content">
+
+                    <div className="transaction-delete-icon">
+
+                        <Trash2 size={28} />
+
+                    </div>
+
+                    <h3>Deseja excluir este lançamento?</h3>
+
+                    <p>
+
+                        O lançamento{' '}
+
+                        <strong>
+                            {deleteTarget?.description}
+                        </strong>
+
+                        {' '}será removido permanentemente.
+
+                    </p>
+
+                    {formError && (
+
+                        <div className="transaction-error" role="alert">
+
+                            {formError}
+
+                        </div>
+
+                    )}
+
+                    <div className="transaction-form-actions">
+
+                        <Button
+                            variant="secondary"
+                            onClick={closeDeleteModal}
+                            disabled={submitting}
+                        >
+
+                            Cancelar
+
+                        </Button>
+
+                        <Button
+                            variant="danger"
+                            onClick={confirmDelete}
+                            disabled={submitting}
+                        >
+
+                            {submitting ? (
+
+                                <>
+
+                                    <LoaderCircle
+                                        size={18}
+                                        className="transaction-spinner"
+                                    />
+
+                                    Excluindo...
+
+                                </>
+
+                            ) : (
+
+                                <>
+
+                                    <Trash2 size={18} />
+
+                                    Excluir
+
+                                </>
+
+                            )}
+
+                        </Button>
+
+                    </div>
+
                 </div>
 
-                {/* Modal de cadastro e edição */}
+            </Modal>
 
         </section>
-    )
+    );
 }
 
-export default TransactionPage
+export default TransactionsPage;

@@ -1,0 +1,217 @@
+.transactions-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Cabeçalho */
+.transactions-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.transactions-heading h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.transactions-heading p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.transactions-heading > .button {
+    background-color: #047857;
+    flex-shrink: 0;
+}
+
+/* Período */
+.transactions-period {
+ display: inline-flex;   
+ align-items: center;
+ gap: 10px;
+ align-self: flex-start;
+
+ padding: 12px 16px;
+
+ background-color: var(--surface);
+ border: 1px solid var(--border);
+ border-radius: var(--radius-sm);
+
+ color: var(--text-secondary);
+ font-size: 14px;
+ font-weight: 500;
+}
+
+.transactions-period span {
+    text-transform: capitalize;
+}
+
+/* Indicadores financeiros */
+.transactions-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.transaction-summary-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    min-width: 0;
+    padding: 24px;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.transaction-summary-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+
+    border-radius: var(--radius-md);
+}
+
+.transaction-summary-icon.total {
+    background-color: #eff6ff;
+    color: #2563eb;
+}
+
+.transaction-summary-icon.completed {
+    background-color: #d1fae5;
+    color: #047857;
+}
+
+.transaction-summary-icon.pending {
+    background-color: #fef3c7;
+    color: #b45309;
+}
+
+.transaction-summary-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.transaction-summary-info span {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.transaction-summary-info strong {
+    font-size: clamp(17px, 1.65vw, 26px);
+    font-weight: 700;
+    letter-spacing: -0.5;
+    overflow-wrap: anywhere;
+}
+
+.transaction-summary-info strong.completed {
+    color: #047857;
+}
+
+.transaction-summary-info strong.pending {
+  color: #b45309;
+}
+
+/* Painel principal */
+.transactions-panel {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+
+    overflow: hidden;
+}
+
+.transactions-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    padding: 24px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.transactions-panel-heading h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.transactions-panel-heading p {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.transactions-status-filter {
+    width: 200px;
+}
+
+/* Lista de lançamentos */
+.transactions-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.transactions-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.transaction-item {
+    display: grid;
+    grid-template-columns: 
+        minmax(0, 1fr)
+        minmax(110px, 160px)
+        auto
+    ;
+
+    align-items: center;
+    gap: 20px;
+
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    transition: var(--transition);
+}
+
+.transaction-item:last-child {
+  border-bottom: none;
+}
+
+.transaction-item:hover {
+    background-color: var(--background);
+}
+
+.transaction-item-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.transaction-item-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+
+    border-radius: var(--radius-md);
+}
