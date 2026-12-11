@@ -1,4 +1,4 @@
-export function toLocaleDateString(date = new Date()) {
+export function toLocalDateString(date = new Date()) {
     const year = date.getFullYear();
 
     const month = String(
@@ -9,7 +9,7 @@ export function toLocaleDateString(date = new Date()) {
         date.getDate()
     ).padStart(2, '0');
 
-    return `${year}-${month}-${day};`
+    return `${year}-${month}-${day}`
 }
 
 export function getMonthRange(
@@ -20,8 +20,8 @@ export function getMonthRange(
     const end = new Date(year, month, 1);
 
     return {
-        start: toLocaleDateString(start),
-        end: toLocaleDateString(end)
+        start: toLocalDateString(start),
+        end: toLocalDateString(end)
     };
 }
 
@@ -38,6 +38,6 @@ export function formatDate(value) {
 export function isOverdue(transaction) {
     return (
         transaction.status === 'pending' &&
-        transaction.due_date < toLocaleDateString()
+        transaction.due_date < toLocalDateString()
     );
 }

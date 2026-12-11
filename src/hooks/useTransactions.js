@@ -1,4 +1,4 @@
-import { useState, useEffect, use } from "react";
+import { useState, useEffect } from "react";
 
 import { useAuth } from './useAuth'
 
@@ -10,7 +10,7 @@ import {
 } from '../services/transactionService'
 
 import {
-    toLocaleDateString
+    toLocalDateString
 } from '../utils/dates'
 
 import { toCents } from "../utils/currency";
@@ -77,7 +77,8 @@ export function useTransactions(type, year, month) {
     async function addTransaction(transaction) {
         await createTransaction({
             ...transaction,
-            type
+            type,
+            user_id: userId
         });
 
         reload();
@@ -107,7 +108,7 @@ export function useTransactions(type, year, month) {
 
             payment_date: isCompleted
                 ? null
-                : toLocaleDateString()
+                : toLocalDateString()
         });
 
         reload();

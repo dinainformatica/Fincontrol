@@ -24,7 +24,7 @@ function Header({ onMenuClick }) {
         .join('')
         .toUpperCase();
 
-    const currentDate = new Date().toLocaleDateString('pt-Br');
+    const currentDate = new Date().toLocaleDateString('pt-BR');
 
 
     return (

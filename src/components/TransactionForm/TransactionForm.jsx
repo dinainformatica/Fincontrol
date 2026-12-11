@@ -106,13 +106,256 @@ function TransactionForm({
                 category.id === formData.category_id &&
                 category.type === type
         );
+
+         if (!validCategory) {
+
+      newErrors.category_id =
+        'Selecione uma categoria válida.';
+
+    }
+
+    const amount = Number(formData.amount);
+
+    if (
+      !Number.isFinite(amount) ||
+      amount <= 0 ||
+      amount > 9999999999.99 ||
+      !/^\d+(\.\d{1,2})?$/.test(formData.amount)
+    ) {
+
+      newErrors.amount =
+        'Informe um valor positivo com até duas casas decimais.';
+
+    }
+
+    if (!formData.due_date) {
+
+      newErrors.due_date =
+        'Informe a data de vencimento.';
+
+    }
+
+    if (formData.status === 'completed') {
+
+      if (!formData.payment_date) {
+
+        newErrors.payment_date =
+          'Informe a data de realização.';
+
+      } else if (
+        formData.payment_date > toLocalDateString()
+      ) {
+
+        newErrors.payment_date =
+          'A data não pode ser futura.';
+
+      }
+
+    }
+
+    if (formData.notes.length > 1000) {
+
+      newErrors.notes =
+        'Utilize até 1000 caracteres.';
+
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+
+  }
+
+  function handleSubmit(event) {
+
+    event.preventDefault();
+
+    if (submitting || !validateForm()) {
+      return;
+    }
+
+    onSubmit({
+
+      description: formData.description.trim(),
+
+      category_id: formData.category_id,
+
+      amount: Number(formData.amount),
+
+      due_date: formData.due_date,
+
+      status: formData.status,
+
+      payment_date:
+        formData.status === 'completed'
+          ? formData.payment_date
+          : null,
+
+      notes: formData.notes.trim()
+
+    });
+
     }
 
 
     return (
-        <div>
-            TransactionForm
-        </div>
+       <form
+        className="transaction-form"
+        onSubmit={handleSubmit}
+        >
+            <Input
+                label="Descrição"
+                name="description"
+                icon={FileText}
+                placeholder={
+                    isIncome
+                    ? 'Ex.: Salário mensal'
+                    : 'Ex.: Energia elétrica'
+                }
+                value={formData.description}
+                onChange={handleChange}
+                error={errors.description}
+                maxLength={150}
+                disabled={submitting}
+                required
+            />
+
+            <Select
+                label="Categoria"
+                name="category-id"
+                options={categoryOptions}
+                value={formData.category_id}
+                onChange={handleChange}
+                error={errors.category_id}
+                disabled={submitting}
+                required
+            />
+
+            <div className="transaction-form-grid">
+                
+                <Input
+                    label="Valor (R$)"
+                    name="amount"
+                    type="number"
+                    icon={DollarSign}
+                    placeholder="0,00"
+                    min="0.01"
+                    max="9999999999.99"
+                    step="0.01"
+                    value={formData.amount}
+                    onChange={handleChange}
+                    error={errors.amount}
+                    disabled={submitting}
+                    required
+                />
+
+                <Input
+                    label="Vencimento"
+                    name="due_date"
+                    type="date"
+                    icon={CalendarDays}
+                    value={formData.due_date}
+                    onChange={handleChange}
+                    error={errors.due_date}
+                    disabled={submitting}
+                    required
+                />
+            </div>
+
+            <Select
+                label="Situação"
+                name="status"
+                options={[
+                    {
+                        value: 'pending',
+                        label: 'Pendente'
+                    },
+                    {
+                        value: 'completed',
+                        label: isIncome
+                            ? 'Recebido'
+                            : 'Pago'
+                    }
+                ]}
+                value={formData.status}
+                onChange={handleChange}
+                disabled={submitting}
+            />
+
+            {formData.status === 'completed' && (
+                <Input
+                    label={
+                        isIncome 
+                            ? 'Data do recebimento'
+                            : 'Data do pagamento'
+                    }
+                    name="payment-date"
+                    type="date"
+                    icon={CalendarDays}
+                    max={toLocalDateString()}
+                    value={formData.payment_date}
+                    onChange={handleChange}
+                    error={errors.payment_date}
+                    disabled={submitting}
+                    required
+                />
+            )}
+
+            <div className="transaction-notes">
+                <label htmlFor={notesId}>
+                    Observações (opcional)
+                </label>
+
+                <textarea 
+                    name="notes"
+                    id={notesId}
+                    rows={3}
+                    placeholder="Informações adicionais..."
+                    value={formData.notes}
+                    onChange={handleChange}
+                    maxLength={1000}
+                    disabled={submitting}
+                />
+
+                <span>
+                    {formData.notes.length}/1000 caracteres
+                </span>
+            </div>
+
+            {error && (
+                <div className="transaction-error" role="alert">
+                    {error}
+                </div>
+            )}
+
+            <div className="transaction-form-actions">
+                <Button
+                    variant="secondary"
+                    onClick={oncancel}
+                    disabled={submitting}
+                >
+                    Cancelar
+                </Button>
+
+                <Button
+                    type="submit"
+                    disabled={submitting}
+                >
+                    {submitting ? (
+                        <>
+                            <LoaderCircle size={18} className="transaction-spinner" />
+                             Salvando...
+                        </>
+                       
+                    ) : (
+                        <>
+                            <Save size={18} />
+                            Salvar {isIncome ? 'receita' : 'despesa'}
+                        </>
+                    )}
+                </Button>
+            </div>
+        </form>
     )
 }
 

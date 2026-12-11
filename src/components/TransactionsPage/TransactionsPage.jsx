@@ -412,8 +412,7 @@ function TransactionsPage({ type }) {
                         loading ||
                         Boolean(error) ||
                         categoriesLoading ||
-                        Boolean(categoriesError) ||
-                        availableCategories.length === 0
+                        Boolean(categoriesError)
                     }
                 >
 
@@ -686,8 +685,7 @@ function TransactionsPage({ type }) {
                                     disabled={
                                         busy ||
                                         categoriesLoading ||
-                                        Boolean(categoriesError) ||
-                                        availableCategories.length === 0
+                                        Boolean(categoriesError)
                                     }
                                 >
 
