@@ -376,6 +376,13 @@ function TransactionsPage({ type }) {
             value: summary.pending,
             icon: Clock,
             className: 'pending'
+        },
+
+        {
+            label: 'Total atrasado',
+            value: summary.overdue,
+            icon: AlertCircle,
+            className: 'overdue'
         }
 
     ];

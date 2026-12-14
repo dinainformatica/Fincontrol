@@ -10,7 +10,7 @@ import {
 } from '../services/transactionService'
 
 import {
-    toLocalDateString
+    toLocalDateString, isOverdue
 } from '../utils/dates'
 
 import { toCents } from "../utils/currency";
@@ -128,12 +128,24 @@ export function useTransactions(type, year, month) {
             (sum, transaction) => sum + toCents(transaction.amount), 0
         );
 
+    const overdueCents = transactions
+        .filter(
+            (transaction) => isOverdue(transaction)
+        )
+        .reduce(
+            (sum, transaction) => 
+                sum + toCents(transaction.amount),
+            0
+        )
+
     const summary = {
         total: totalCents / 100,
 
         completed: completedCents / 100,
 
-        pending: (totalCents - completedCents) / 100
+        pending: (totalCents - completedCents) / 100,
+
+        overdue: overdueCents / 100
     };
 
     return {

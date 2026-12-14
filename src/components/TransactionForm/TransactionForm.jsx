@@ -28,7 +28,7 @@ function TransactionForm({
     error = ''
 }) {
 
-    const isIncome = type === 'iscome';
+    const isIncome = type === 'income';
 
     const notesId = useId();
 
@@ -222,7 +222,7 @@ function TransactionForm({
 
             <Select
                 label="Categoria"
-                name="category-id"
+                name="category_id"
                 options={categoryOptions}
                 value={formData.category_id}
                 onChange={handleChange}
@@ -289,7 +289,7 @@ function TransactionForm({
                             ? 'Data do recebimento'
                             : 'Data do pagamento'
                     }
-                    name="payment-date"
+                    name="payment_date"
                     type="date"
                     icon={CalendarDays}
                     max={toLocalDateString()}
@@ -331,7 +331,7 @@ function TransactionForm({
             <div className="transaction-form-actions">
                 <Button
                     variant="secondary"
-                    onClick={oncancel}
+                    onClick={onCancel}
                     disabled={submitting}
                 >
                     Cancelar
