@@ -5,11 +5,12 @@ import { useAuth } from './useAuth'
 import {
     getTransactions,
     createTransaction,
+    createTransactions,
     updateTransaction,
     deleteTransaction
 } from '../services/transactionService'
 
-import { calculateTransactionSummary } from '../utils/transactionUtils'
+import { calculateTransactionSummary, buildRecurringTransactions } from '../utils/transactionUtils'
 
 import {
     toLocalDateString
@@ -77,12 +78,32 @@ export function useTransactions(type, year, month) {
         setRefreshKey((previous) => previous + 1);
     }
 
-    async function addTransaction(transaction) {
+    async function addTransaction(transaction, recurrenceCount = 1) {
 
-        await createTransaction({
-            ...transaction,
-            type
-        });
+        const quantity = Number(recurrenceCount);
+
+        if (
+            !Number.isInteger(quantity) || quantity < 1 || quantity > 24
+        ) {
+            throw new Error(
+                'Quantidade de lançamentos inválida.'
+            )
+        }
+
+        if (quantity > 1) {
+            const recurringTransactions = buildRecurringTransactions(
+                transaction,
+                type,
+                quantity
+            );
+
+            await createTransaction(recurringTransactions);
+        } else {
+            await createTransaction({
+                ...transaction,
+                type
+            })
+        }
 
         reload();
     }

@@ -119,3 +119,19 @@ export async function deleteTransaction(id) {
 
     return data;
 }
+
+export async function createTransactions(
+    transactions
+) {
+
+    const { data, error } = await supabase
+        .from('transactions')
+        .insert(transactions)
+        .select();
+
+        if(error) {
+            throw error;
+        }
+
+    return data;
+}
