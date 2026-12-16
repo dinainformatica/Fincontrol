@@ -13,8 +13,6 @@ import {
     toLocalDateString, isOverdue
 } from '../utils/dates'
 
-import { toCents } from "../utils/currency";
-
 export function useTransactions(type, year, month) {
 
     const { user } = useAuth();
@@ -68,9 +66,12 @@ export function useTransactions(type, year, month) {
         return () => {
             active = false;
         };
+        
     }, [userId, type, year, month, refreshKey]);
 
     function reload() {
+        setLoading(true);
+
         setRefreshKey((previous) => previous + 1);
     }
 
@@ -115,38 +116,7 @@ export function useTransactions(type, year, month) {
     }
 
     // Calcular os valores financeiros
-    const totalCents = transactions.reduce(
-        (sum, transaction) => sum + toCents(transaction.amount), 0
-    );
-
-    const completedCents = transactions
-        .filter(
-            (transaction) => transaction.status === 'completed'
-        )
-
-        .reduce(
-            (sum, transaction) => sum + toCents(transaction.amount), 0
-        );
-
-    const overdueCents = transactions
-        .filter(
-            (transaction) => isOverdue(transaction)
-        )
-        .reduce(
-            (sum, transaction) => 
-                sum + toCents(transaction.amount),
-            0
-        )
-
-    const summary = {
-        total: totalCents / 100,
-
-        completed: completedCents / 100,
-
-        pending: (totalCents - completedCents) / 100,
-
-        overdue: overdueCents / 100
-    };
+    const summary = calculateTransactionSummary(transactions)
 
     return {
         transactions,

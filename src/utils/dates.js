@@ -41,3 +41,77 @@ export function isOverdue(transaction) {
         transaction.due_date < toLocalDateString()
     );
 }
+
+export function getCurrentPeriod() {
+    const now = new Date();
+
+    return {
+        month: now.getMonth() + 1,
+        year: now.getFullYear()
+    };
+}
+
+export function shiftMonth(year, month, amount) {
+
+    const date = new Date(
+        year,
+        month - 1 + amount,
+        1
+    );
+
+    return {
+        month: date.getMonth() + 1,
+        year: date.getFullYear()
+    };
+}
+
+export function formatMonthYear(year, month) {
+
+    return new Date(
+        year,
+        month - 1,
+        1
+    ).toLocaleDateString('pt-BR', {
+        month: 'long',
+        year: 'numeric'
+    });
+}
+
+export function getDefaultDueDate(year, month) {
+
+    const current = getCurrentPeriod();
+
+    if(
+        current.year === year &&
+        current.month === month
+    ) {
+
+        return toLocalDateString();
+    }
+
+    return toLocalDateString(
+        new Date(year, month - 1, 1)
+    );
+}
+
+export function addMonthsToDate(value, amount) {
+    const [year, month, day] = value.split('-').map(Number);
+
+    const target = new Date(
+        year,
+        month - 1 + amount,
+        1
+    );
+
+    const lastDay = new Date(
+        target.getFullYear(),
+        target.getMonth() + 1,
+        0
+    ).getDate();
+
+    target.setDate(
+        Math.min(day, lastDay)
+    );
+
+    return toLocalDateString(target);
+}

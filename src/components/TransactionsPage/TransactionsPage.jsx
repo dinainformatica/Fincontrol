@@ -19,12 +19,22 @@ import {
 
 import Button from '../Button/Button';
 import Modal from '../Modal/Modal';
-import Select from '../Select/Select';
 
 import TransactionForm from
     '../TransactionForm/TransactionForm';
 
 import { useCategories } from '../../hooks/useCategories';
+
+import PeriodFilter from '../PeriodFilter/PeriodFilter';
+
+import TransactionFilters from '../TransactionFilter/TransactionFilter';
+
+import { usePeriod } from '../../hooks/usePeriod';
+
+import {
+    filterTransactions,
+    calculateTransactionSummary
+} from '../../utils/transactionUtils'
 
 import {
     useTransactions
@@ -44,6 +54,12 @@ import {
 } from '../../constants/categories';
 
 import './TransactionsPage.css';
+
+const DEFAULT_FILTERS = {
+    search: '',
+    categoryId: 'all',
+    status: 'all'
+};
 
 function TransactionsPage({ type }) {
 
@@ -65,29 +81,19 @@ function TransactionsPage({ type }) {
         ? 'A receber'
         : 'A pagar';
 
-    const [year] = useState(
-        () => new Date().getFullYear()
-    );
 
-    const [month] = useState(
-        () => new Date().getMonth() + 1
-    );
-
-    const currentMonth = new Date(
+    const {
         year,
-        month - 1,
-        1
-    ).toLocaleDateString('pt-BR', {
-        month: 'long',
-        year: 'numeric'
-    });
+        month,
+        periodLabel,
+        resetPeriod
+    } = usePeriod();
 
     // Carregar lançamentos
 
     const {
 
         transactions,
-        summary,
         loading,
         error,
         reload,
@@ -117,8 +123,10 @@ function TransactionsPage({ type }) {
 
     // Estados da interface
 
-    const [statusFilter, setStatusFilter] =
-        useState('all');
+    const [filters, setFilters] =
+        useState({
+            ...DEFAULT_FILTERS
+        });
 
     const [modalOpen, setModalOpen] = useState(false);
 
@@ -142,24 +150,29 @@ function TransactionsPage({ type }) {
 
     // Filtrar por situação
 
-    const filteredTransactions = transactions.filter(
+    const filteredTransactions = filterTransactions(transactions, filters);
 
-        (transaction) => {
+    const summary = calculateTransactionSummary(filterTransactions)
 
-            if (statusFilter === 'overdue') {
+    const hasActiveFilters =
+        filters.search !== '' ||
+        filters.categoryId !== 'all' ||
+        filters.status !== 'all';
 
-                return isOverdue(transaction);
+    function handleFilterChange(name, value) {
+        setFilters((previous) => ({
+            ...previous,
+            [name]: value
+        }));
+    }
 
-            }
+    function clearFilters() {
+        setFilters();
 
-            return (
-                statusFilter === 'all' ||
-                transaction.status === statusFilter
-            );
+        resetPeriod()
+    }
 
-        }
 
-    );
 
     // Abrir formulário de cadastro
 
