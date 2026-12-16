@@ -1,4 +1,3 @@
-import { Summary } from 'lucide-react';
 import { toCents } from './currency';
 
 import { isOverdue } from './dates';
@@ -26,7 +25,7 @@ export function filterTransactions(
         status = 'all'
     } = filters;
 
-    const normalizedSearch = normalizaText(search);
+    const normalizedSearch = normalizeText(search);
 
     return transactions.filter((transaction) => {
 
@@ -39,7 +38,9 @@ export function filterTransactions(
         const matchesStatus = status === 'all' ? true : status === 'overdue' ? isOverdue(transaction) : transaction.status === status;
 
         return (
-            matchesSearch && matchesCategory && matchesStatus
+            matchesSearch && 
+            matchesCategory && 
+            matchesStatus
         )
     });
 }
@@ -50,6 +51,7 @@ export function calculateTransactionSummary(
 ) {
 
     const result = transactions.reduce(
+        
         (summary, transaction) => {
 
             const amount = toCents(
@@ -58,7 +60,7 @@ export function calculateTransactionSummary(
 
             summary.total += amount;
 
-            if(transactions.status === 'completed') {
+            if(transaction.status === 'completed') {
                 summary.completed += amount;
             } else {
                 summary.pending += amount;

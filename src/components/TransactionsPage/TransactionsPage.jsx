@@ -152,7 +152,7 @@ function TransactionsPage({ type }) {
 
     const filteredTransactions = filterTransactions(transactions, filters);
 
-    const summary = calculateTransactionSummary(filterTransactions)
+    const summary = calculateTransactionSummary(filteredTransactions);
 
     const hasActiveFilters =
         filters.search !== '' ||
@@ -167,9 +167,13 @@ function TransactionsPage({ type }) {
     }
 
     function clearFilters() {
-        setFilters();
+        setFilters(...DEFAULT_FILTERS);   
+    }
 
-        resetPeriod()
+    function resetAllFilters() {
+        clearFilters();
+
+        resetPeriod();
     }
 
 
@@ -446,13 +450,33 @@ function TransactionsPage({ type }) {
 
             {/* Período selecionado */}
 
-            <div className="transactions-period">
+           <PeriodFilter disabled={busy}/>
 
-                <CalendarDays size={19} />
+           <TransactionFilters
+                type={type}
+                categories={availableCategories}
+                filters={filters}
+                onChange={handleFilterChange}
+                onReset={clearFilters}
+                disabled={busy || categoriesLoading}
+           />
 
-                <span>{currentMonth}</span>
+           {hasActiveFilters && (
+            <div className="transactions-filter-notice">
 
+                <span>
+                    Os indicadores consideram os filtros selecionados.
+                </span>
+
+                <button
+                    type='button'
+                    onClick={resetAllFilters}
+                    disabled={busy}
+                >
+                    Restaurar todos os filtros
+                </button>
             </div>
+           )}
 
             {/* Indicadores */}
 
@@ -593,47 +617,17 @@ function TransactionsPage({ type }) {
                         <h2>Meus lançamentos</h2>
 
                         <p>
-                            {filteredTransactions.length} registro(s)
+                           {loading 
+                            ? 'Carregando...' 
+                            : `${filterTransactions.length} de ${transactions.length} lançamento(s)`
+                           }
                         </p>
 
                     </div>
 
-                    <div className="transactions-status-filter">
-
-                        <Select
-                            label="Situação"
-                            options={[
-
-                                {
-                                    value: 'all',
-                                    label: 'Todas'
-                                },
-
-                                {
-                                    value: 'completed',
-                                    label: isIncome
-                                        ? 'Recebidos'
-                                        : 'Pagos'
-                                },
-
-                                {
-                                    value: 'pending',
-                                    label: 'Pendentes'
-                                },
-
-                                {
-                                    value: 'overdue',
-                                    label: 'Atrasados'
-                                }
-
-                            ]}
-                            value={statusFilter}
-                            onChange={(event) =>
-                                setStatusFilter(event.target.value)
-                            }
-                        />
-
-                    </div>
+                    <span className="transactions-list-period">
+                        {pendingLabel}
+                    </span>
 
                 </div>
 
@@ -692,7 +686,7 @@ function TransactionsPage({ type }) {
 
                                     ? 'Você ainda não possui lançamentos neste mês.'
 
-                                    : 'Tente alterar o filtro de situação.'
+                                    : 'Tente alterar a pesquisa ou os filtros de selecionados.'
 
                                 }
 
@@ -719,7 +713,7 @@ function TransactionsPage({ type }) {
 
                                 <Button
                                     variant="secondary"
-                                    onClick={() => setStatusFilter('all')}
+                                    onClick={clearFilters}
                                 >
                                     Limpar filtro
                                 </Button>

@@ -118,7 +118,7 @@ function TransactionFilters({
                     label="Situação"
                     name="status"
                     options={statusOptions}
-                    value={filters.statuus}
+                    value={filters.status}
                     onChange={handleChange}
                     disabled={disabled}
                 />

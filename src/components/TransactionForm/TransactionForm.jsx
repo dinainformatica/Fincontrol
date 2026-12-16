@@ -13,8 +13,11 @@ import Select from "../Select/Select"
 import Button from "../Button/Button"
 
 import {
-    toLocalDateString
+    toLocalDateString,
+    getDefaultDueDate
 } from '../../utils/dates'
+
+import { usePeriod } from '../../hooks/usePeriod'
 
 import './TransactionForm.css'
 
@@ -32,6 +35,8 @@ function TransactionForm({
 
     const notesId = useId();
 
+    const { year, month } = usePeriod();
+
     const [formData, setFormData] = useState(() => ({
         description: transaction?.description || '',
         category_id: transaction?.category_id || '',
@@ -39,7 +44,7 @@ function TransactionForm({
             ? String(transaction.amount)
             : '',
 
-        due_date: transaction?.due_date || toLocalDateString(),
+        due_date: transaction?.due_date || getDefaultDueDate(year, month),
 
         status: transaction?.status || 'pending',
 

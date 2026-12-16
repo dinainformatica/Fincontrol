@@ -9,8 +9,10 @@ import {
     deleteTransaction
 } from '../services/transactionService'
 
+import { calculateTransactionSummary } from '../utils/transactionUtils'
+
 import {
-    toLocalDateString, isOverdue
+    toLocalDateString
 } from '../utils/dates'
 
 export function useTransactions(type, year, month) {
@@ -66,7 +68,7 @@ export function useTransactions(type, year, month) {
         return () => {
             active = false;
         };
-        
+
     }, [userId, type, year, month, refreshKey]);
 
     function reload() {
@@ -76,16 +78,17 @@ export function useTransactions(type, year, month) {
     }
 
     async function addTransaction(transaction) {
+
         await createTransaction({
             ...transaction,
-            type,
-            user_id: userId
+            type
         });
 
         reload();
     }
 
     async function editTransaction(id, transaction) {
+
         await updateTransaction(id, transaction);
 
         reload();
@@ -116,7 +119,8 @@ export function useTransactions(type, year, month) {
     }
 
     // Calcular os valores financeiros
-    const summary = calculateTransactionSummary(transactions)
+    const summary =
+        calculateTransactionSummary(transactions);
 
     return {
         transactions,
