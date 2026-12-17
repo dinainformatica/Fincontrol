@@ -10,7 +10,9 @@ import {
     deleteTransaction
 } from '../services/transactionService'
 
-import { calculateTransactionSummary, buildRecurringTransactions } from '../utils/transactionUtils'
+import { 
+    calculateTransactionSummary, buildRecurringTransactions 
+} from '../utils/transactionUtils'
 
 import {
     toLocalDateString
@@ -78,12 +80,18 @@ export function useTransactions(type, year, month) {
         setRefreshKey((previous) => previous + 1);
     }
 
-    async function addTransaction(transaction, recurrenceCount = 1) {
+    async function addTransaction(
+        transaction, 
+        recurrenceCount = 1
+    ) {
 
         const quantity = Number(recurrenceCount);
 
         if (
-            !Number.isInteger(quantity) || quantity < 1 || quantity > 24
+            !Number.isInteger(quantity) || 
+            quantity < 1 || 
+            quantity > 24
+            
         ) {
             throw new Error(
                 'Quantidade de lançamentos inválida.'
