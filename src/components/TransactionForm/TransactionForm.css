@@ -76,13 +76,99 @@
     color: #b91c1c;
 }
 
+.transaction-recurrence {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    padding: 18px;
+
+    background-color: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.recurrence-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    color: var(--primary-dark);
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.recurrence-checkbox input {
+    width: 18px;
+    height: 18px;
+
+    accent-color: var(--primary-dark);
+    cursor: pointer;
+}
+
+.transaction-recurrence > p {
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.recurrence-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.recurrence-preview {
+    display: grid;
+    grid-template-columns: repeat(2, min-max(0, 1fr));
+
+    gap: 16px;
+
+    padding: 16px;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+
+.recurrence-preview > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.recurrence-preview span {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.recurrence-preview strong {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.recurrence-preview .recurrence-total {
+    color: var(--primary-dark);
+}
+
+.recurrence-fields > small {
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
 @keyframes transction-spin {
     to {
         transform: rotate(360deg);
     }
 }
 
-@media (max-width) {
+@media (max-width: 380px) {
     .transaction-form-grid {
         grid-template-columns: 1fr;
     }
@@ -93,6 +179,10 @@
 
     .transaction-form-actions .button {
         width: 100%;
+    }
+
+    .recurrence-preview {
+        grid-template-columns: 1fr;
     }
 }
 

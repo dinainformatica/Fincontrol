@@ -45,7 +45,7 @@ function TransactionForm({
 
     const { year, month } = usePeriod();
 
-    const [isRecurring, setRecurring] = useState(false);
+    const [isRecurring, setIsRecurring] = useState(false);
 
     const [recurrenceCount, setRecurrenceCount] = useState(12)
 
@@ -224,7 +224,7 @@ function TransactionForm({
             ? recurrenceCount
             : 1;
 
-        onsubmit(transactionData, quantity)
+        onSubmit(transactionData, quantity)
 
     }
 
@@ -354,6 +354,7 @@ function TransactionForm({
             </div>
 
             {!transaction && (
+
                 <div className="transaction-recurrence">
 
                     <label className="recurrence-checkbox">
@@ -361,65 +362,92 @@ function TransactionForm({
                         <input
                             type="checkbox"
                             checked={isRecurring}
-                            onChange={(event) => setRecurrenceCount(event.target.checked)}
+                            onChange={(event) =>
+                                setIsRecurring(event.target.checked)
+                            }
                             disabled={submitting}
                         />
 
                         <Repeat size={19} />
 
+                        <span>Repetir mensalmente</span>
+
                     </label>
 
-                    <p>Gere automaticamente lançamentos para os próximos meses.</p>
+                    <p>
+                        Gere automaticamente lançamentos para
+                        os próximos meses.
+                    </p>
 
                     {isRecurring && (
+
                         <div className="recurrence-fields">
+
                             <Select
                                 label="Quantidade total de lançamentos"
                                 options={Array.from(
                                     { length: 23 },
                                     (_, index) => ({
+
                                         value: index + 2,
+
                                         label: `${index + 2} meses`
+
                                     })
                                 )}
-
                                 value={recurrenceCount}
-                                onChange={(event) => setRecurrenceCount(
-                                    Number(event.target.value)
-                                )}
+                                onChange={(event) =>
+                                    setRecurrenceCount(
+                                        Number(event.target.value)
+                                    )
+                                }
                                 disabled={submitting}
                             />
 
                             {errors.recurrence && (
+
                                 <span className="input-error">
+
                                     {errors.recurrence}
+
                                 </span>
+
                             )}
 
                             <div className="recurrence-preview">
+
                                 <div>
+
                                     <span>Primeiro vencimento</span>
 
                                     <strong>
                                         {formatDate(formData.due_date)}
                                     </strong>
+
                                 </div>
 
                                 <div>
-                                    
+
                                     <span>Último vencimento</span>
 
                                     <strong>
                                         {formatDate(lastRecurringDate)}
                                     </strong>
+
                                 </div>
 
                                 <div>
+
                                     <span>Valor mensal</span>
 
                                     <strong>
-                                        {formatCurrency(Number(formData.amount) || 0)}
+
+                                        {formatCurrency(
+                                            Number(formData.amount) || 0
+                                        )}
+
                                     </strong>
+
                                 </div>
 
                                 <div>
@@ -427,11 +455,19 @@ function TransactionForm({
                                     <span>Valor total</span>
 
                                     <strong className="recurrence-total">
+
                                         {formatCurrency(
-                                            (Number(formData.amount) || 0) * recurrenceCount
+
+                                            (Number(formData.amount) || 0) *
+
+                                            recurrenceCount
+
                                         )}
+
                                     </strong>
+
                                 </div>
+
                             </div>
 
                             <small>
@@ -441,9 +477,10 @@ function TransactionForm({
 
                         </div>
 
-                        
                     )}
+
                 </div>
+
             )}
 
             {error && (
