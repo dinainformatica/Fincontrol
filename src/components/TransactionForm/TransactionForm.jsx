@@ -182,6 +182,7 @@ function TransactionForm({
         }
 
         if (isRecurring && !transaction) {
+            
             if (!Number.isInteger(recurrenceCount) || recurrenceCount < 2 || recurrenceCount > 24
             ) {
 

@@ -20,6 +20,8 @@ import {
 import Button from '../Button/Button';
 import Modal from '../Modal/Modal';
 
+import { Repeat } from 'lucide-react';
+
 import TransactionForm from
     '../TransactionForm/TransactionForm';
 
@@ -154,6 +156,13 @@ function TransactionsPage({ type }) {
 
     const summary = calculateTransactionSummary(filteredTransactions);
 
+    const completionPercentage = summary.total > 0 
+        ? Math.min(
+            (summary.completed / summary.total) * 100,
+            100
+        )
+        : 0;
+
     const hasActiveFilters =
         filters.search !== '' ||
         filters.categoryId !== 'all' ||
@@ -216,7 +225,10 @@ function TransactionsPage({ type }) {
 
     // Salvar lançamento
 
-    async function handleSave(transaction) {
+    async function handleSave(
+        transaction,
+        recurrenceCount = 1
+    ) {
 
         if (busy) {
             return;
@@ -238,13 +250,18 @@ function TransactionsPage({ type }) {
 
             } else {
 
-                await addTransaction(transaction);
+                await addTransaction(transaction, recurrenceCount);
 
-                setFeedback('Lançamento cadastrado com sucesso!');
+                setFeedback(
+                    recurrenceCount > 1
+                        ? `${recurrenceCount} Lançamentos cadastrados com sucesso!`
+                        : 'Lançamento cadastrado com sucesso!'
+                );
 
             }
 
             setModalOpen(false);
+
             setSelectedTransaction(null);
 
         } catch (error) {
@@ -522,6 +539,62 @@ function TransactionsPage({ type }) {
 
             </div>
 
+            {!loading && !error && summary.total > 0 && (
+                <div className="financial-progress">
+
+                    <div className="financial-progress-heading">
+                        <h3>
+                            {isIncome
+                                ? 'Progresso dos recebimentos'
+                                : 'Progresso dos pagamentos'
+                            }
+                        </h3>
+
+                        <strong>
+                            {completionPercentage.toFixed(1)}% 
+                        </strong>
+                    </div>
+
+                    < div
+                        className="financial-progress-track"
+                        role='progressbar'
+                        aria-label='Percentual realizado'
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={completionPercentage}
+                    >
+
+                        <div className="financial-progress-fill" style={{
+                            width: `${completionPercentage} %`
+                        }} />
+
+                    </div>
+
+                    <div className="financial-progress-values">
+                        <div>
+                            <span>
+                                {completedLabel}
+                            </span>
+
+                            <strong>
+                                {formatCurrency(summary.completed)}
+                            </strong>
+                        </div>
+
+                        <div>
+
+                            <span>
+                                {pendingLabel}
+                            </span>
+
+                            <strong>
+                                {formatCurrency(summary.pending)}
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* Mensagens */}
 
             {feedback && (
@@ -798,6 +871,19 @@ function TransactionsPage({ type }) {
                                                 <span>
                                                     {transaction.category?.name}
                                                 </span>
+
+                                                {transaction.recurrence_id && (
+                                                    <div className="transaction-recurrence-label">
+                                                        <Repeat size={12} />
+
+                                                        <span>
+                                                            Mensal{' '}
+
+                                                            {transaction.recurrence_number}/
+                                                            {transaction.recurrence_total}
+                                                        </span>
+                                                    </div>
+                                                )}
 
                                                 <div className="transaction-item-date">
 

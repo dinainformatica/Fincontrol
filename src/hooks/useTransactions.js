@@ -11,7 +11,8 @@ import {
 } from '../services/transactionService'
 
 import { 
-    calculateTransactionSummary, buildRecurringTransactions 
+    calculateTransactionSummary, 
+    buildRecurringTransactions 
 } from '../utils/transactionUtils'
 
 import {
@@ -105,7 +106,8 @@ export function useTransactions(type, year, month) {
                 quantity
             );
 
-            await createTransaction(recurringTransactions);
+            await createTransactions(recurringTransactions);
+            
         } else {
             await createTransaction({
                 ...transaction,
