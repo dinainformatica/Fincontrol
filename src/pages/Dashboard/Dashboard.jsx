@@ -15,7 +15,7 @@ import { useTransactions } from '../../hooks/useTransactions';
 import PeriodFilter from '../../components/PeriodFilter/PeriodFilter'
 import Loading from '../../components/Loading/Loading';
 
-import { calculateDashboardSummary} from '../../utils/dashboard'
+import { calculateDashboardSummary } from '../../utils/dashboard'
 
 import { formatCurrency } from '../../utils/currency';
 
@@ -45,105 +45,105 @@ function Dashboard() {
     const loading = loadingIncome || loadingExpense;
     const error = incomeError || expenseError;
 
-   // 3. Consolidar os indicadores financeiros
-   const dashboardSummary = calculateDashboardSummary(
-    incomeSummary,
-    expenseSummary
-   );
+    // 3. Consolidar os indicadores financeiros
+    const dashboardSummary = calculateDashboardSummary(
+        incomeSummary,
+        expenseSummary
+    );
 
-   const cards = [
-    {
-        id: 'total-income',
-        title: 'Receitas previstas',
-        value: dashboardSummary.totalIncome,
-        icon: TrendingUp,
-        variant: 'success',
-        valueVariant: 'success',
-        description: 'Total de receitas do período'
-    },
+    const cards = [
+        {
+            id: 'total-income',
+            title: 'Receitas previstas',
+            value: dashboardSummary.totalIncome,
+            icon: TrendingUp,
+            variant: 'success',
+            valueVariant: 'success',
+            description: 'Total de receitas do período'
+        },
 
-    {
-        id: 'total-expense',
-        title: 'Despesas previstas',
-        value: dashboardSummary.totalExpense,
-        icon: TrendingDown,
-        variant: 'danger',
-        valueVariant: 'danger',
-        description: 'Total de despesas do período'
-    },
+        {
+            id: 'total-expense',
+            title: 'Despesas previstas',
+            value: dashboardSummary.totalExpense,
+            icon: TrendingDown,
+            variant: 'danger',
+            valueVariant: 'danger',
+            description: 'Total de despesas do período'
+        },
 
-    {
-        id: 'received',
-        title: 'Já recebido',
-        value: dashboardSummary.received,
-        icon: ArrowDownLeft,
-        variant: 'success',
-        valueVariant: 'success',
-        description: 'Receitas confirmadas'
-    },
+        {
+            id: 'received',
+            title: 'Já recebido',
+            value: dashboardSummary.received,
+            icon: ArrowDownLeft,
+            variant: 'success',
+            valueVariant: 'success',
+            description: 'Receitas confirmadas'
+        },
 
-    {
-        id: 'paid',
-        title: 'Já pago',
-        value: dashboardSummary.paid,
-        icon: ArrowUpRight,
-        variant: 'danger',
-        valueVariant: 'danger',
-        description: 'Despesas quitadas'
-    },
+        {
+            id: 'paid',
+            title: 'Já pago',
+            value: dashboardSummary.paid,
+            icon: ArrowUpRight,
+            variant: 'danger',
+            valueVariant: 'danger',
+            description: 'Despesas quitadas'
+        },
 
-    {
-        id: 'receivable',
-        title: 'A receber',
-        value: dashboardSummary.received,
-        icon: Clock,
-        variant: 'warning',
-        valueVariant: 'primary',
-        description: dashboardSummary.overdueIncome > 0
-            ? `Em atraso: ${formatCurrency(
-                dashboardSummary.overdueIncome
-            )}`
-            : 'Nenhuma receita em atraso'
-    },
+        {
+            id: 'receivable',
+            title: 'A receber',
+            value: dashboardSummary.received,
+            icon: Clock,
+            variant: 'warning',
+            valueVariant: 'primary',
+            description: dashboardSummary.overdueIncome > 0
+                ? `Em atraso: ${formatCurrency(
+                    dashboardSummary.overdueIncome
+                )}`
+                : 'Nenhuma receita em atraso'
+        },
 
-    {
-        id: 'payable',
-        title: 'A pagar',
-        value: dashboardSummary.payable,
-        icon: Clock,
-        variant: 'warning',
-        valueVariant: 'primary',
-        description: dashboardSummary.overdueExpense > 0
-            ? `Em atraso ${formatCurrency(
-                dashboardSummary.overdueExpense
-            )}`
-            : 'Nenhuma despesa em atraso'
-    },
+        {
+            id: 'payable',
+            title: 'A pagar',
+            value: dashboardSummary.payable,
+            icon: Clock,
+            variant: 'warning',
+            valueVariant: 'primary',
+            description: dashboardSummary.overdueExpense > 0
+                ? `Em atraso ${formatCurrency(
+                    dashboardSummary.overdueExpense
+                )}`
+                : 'Nenhuma despesa em atraso'
+        },
 
-    {
-        id: 'expected-balance',
-        title: 'Saldo previsto',
-        value: dashboardSummary.expectedBalance,
-        icon: Wallet,
-        variant: 'info',
-        valueVariant: dashboardSummary.expectedBalance < 0
-            ? 'danger'
-            : 'success',
-        description: 'Receitas menos despesas previstas'
-    },
+        {
+            id: 'expected-balance',
+            title: 'Saldo previsto',
+            value: dashboardSummary.expectedBalance,
+            icon: Wallet,
+            variant: 'info',
+            valueVariant: dashboardSummary.expectedBalance < 0
+                ? 'danger'
+                : 'success',
+            description: 'Receitas menos despesas previstas'
+        },
 
-    {
-        id: 'realized-balance',
-        title: 'Saldo realizado',
-        value: dashboardSummary.realizedBalance,
-        icon: CircleDollarSign,
-        variant: 'info',
-        valueVariant: dashboardSummary.realizedBalance < 0
-            ? 'danger'
-            : 'success',
-        description: 'Recebimentos menos pagamentos'
-    }
-   ]
+        {
+            id: 'realized-balance',
+            title: 'Saldo realizado',
+            value: dashboardSummary.realizedBalance,
+            icon: CircleDollarSign,
+            variant: 'info',
+            valueVariant: dashboardSummary.realizedBalance < 0
+                ? 'danger'
+                : 'success',
+            description: 'Recebimentos menos pagamentos'
+        }
+    ]
 
     // Saudação baseada na hora
     const hour = new Date().getHours();
@@ -163,8 +163,8 @@ function Dashboard() {
                         {greeting}, {firstName}!
                     </h1>
 
-                    <p>Resumo financeiro de 
-                        <strong> 
+                    <p>Resumo financeiro de
+                        <strong>
                             {periodLabel}
                         </strong>.
                     </p>
@@ -187,7 +187,7 @@ function Dashboard() {
             {loading ? (
                 <Loading />
             ) : (
-               <div className="dashboard-cards">
+                <div className="dashboard-cards">
                     {cards.map((card) => (
                         <SummaryCard
                             key={card.id}
@@ -199,9 +199,9 @@ function Dashboard() {
                             description={card.description}
                         />
                     ))}
-               </div>
+                </div>
             )}
-           
+
         </section>
     )
 }
