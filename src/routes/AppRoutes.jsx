@@ -6,7 +6,7 @@ import AuthLayout from '../layouts/AuthLayout'
 import PrivateRoute from './PrivateRoutes'
 import PublicRoute from './PublicRoute'
 
-import Dashboard from '../pages/Darshboard/Dashboard'
+import Dashboard from '../pages/Dashboard/Dashboard'
 import Receitas from "../pages/Receitas/Receitas";
 import Despesas from "../pages/Despesas/Despesas";
 import Compras from '../pages/Compras/Compras'

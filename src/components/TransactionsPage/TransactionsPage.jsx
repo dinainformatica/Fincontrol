@@ -692,7 +692,7 @@ function TransactionsPage({ type }) {
                         <p>
                            {loading 
                             ? 'Carregando...' 
-                            : `${filterTransactions.length} de ${transactions.length} lançamento(s)`
+                            : `${filteredTransactions.length} de ${transactions.length} lançamento(s)`
                            }
                         </p>
 
