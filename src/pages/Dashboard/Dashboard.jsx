@@ -15,13 +15,19 @@ import { useTransactions } from '../../hooks/useTransactions';
 import PeriodFilter from '../../components/PeriodFilter/PeriodFilter'
 import Loading from '../../components/Loading/Loading';
 
-import { calculateDashboardSummary, getFinancialComparisonData } from '../../utils/dashboard'
+import { 
+    calculateDashboardSummary, 
+    getFinancialComparisonData,
+    getExpenseByCategoryDate 
+} from '../../utils/dashboard'
 
 import { formatCurrency } from '../../utils/currency';
 
 import SummaryCard from '../../components/SummaryCard/SummaryCard'
 
 import FinancialComparisonChart from '../../components/Charts/FinancialComparisonChart/FinancialComparisonChart'
+
+import ExpenseCategoryChart from '../../components/Charts/ExpenseCategoryChart/ExpenseCategoryChart'
 
 import './Dashboard.css'
 
@@ -37,6 +43,7 @@ function Dashboard() {
     } = useTransactions('income', year, month);
 
     const {
+        transactions: expenseTransactions,
         summary: expenseSummary,
         loading: loadingExpense,
         error: expenseError
@@ -54,6 +61,8 @@ function Dashboard() {
     );
 
     const financialComparisonData = getFinancialComparisonData(dashboardSummary);
+
+    const expenseCategoryData = getExpenseByCategoryDate(expenseTransactions);
 
     const cards = [
         {
@@ -213,6 +222,11 @@ function Dashboard() {
                         {/*Gráficos */}
                         <FinancialComparisonChart
                             data={financialComparisonData}
+                        />
+
+                        <ExpenseCategoryChart
+                            data={expenseCategoryData}
+                            total={dashboardSummary.totalExpense}
                         />
 
                     </div>
