@@ -30,3 +30,18 @@ export function calculateDashboardSummary(
         ) / 100
     };
 }
+
+export function getFinancialComparisonData(summary) {
+    return [
+        {
+            name: 'Receitas',
+            expected: summary.totalIncome,
+            realized: summary.realized
+        },
+        {
+            name: 'Despesas',
+            expected: summary.totalExpense,
+            realized: summary.paid
+        }
+    ];
+}

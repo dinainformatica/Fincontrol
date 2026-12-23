@@ -15,11 +15,13 @@ import { useTransactions } from '../../hooks/useTransactions';
 import PeriodFilter from '../../components/PeriodFilter/PeriodFilter'
 import Loading from '../../components/Loading/Loading';
 
-import { calculateDashboardSummary } from '../../utils/dashboard'
+import { calculateDashboardSummary, getFinancialComparisonData } from '../../utils/dashboard'
 
 import { formatCurrency } from '../../utils/currency';
 
 import SummaryCard from '../../components/SummaryCard/SummaryCard'
+
+import FinancialComparisonChart from '../../components/Charts/FinancialComparisonChart/FinancialComparisonChart'
 
 import './Dashboard.css'
 
@@ -50,6 +52,8 @@ function Dashboard() {
         incomeSummary,
         expenseSummary
     );
+
+    const financialComparisonData = getFinancialComparisonData(dashboardSummary);
 
     const cards = [
         {
@@ -163,7 +167,7 @@ function Dashboard() {
                         {greeting}, {firstName}!
                     </h1>
 
-                    <p>Resumo financeiro de
+                    <p>Resumo financeiro de{' '}
                         <strong>
                             {periodLabel}
                         </strong>.
@@ -184,23 +188,37 @@ function Dashboard() {
 
             {/* Estado de carregamento ou conteúdo */}
 
+
             {loading ? (
                 <Loading />
-            ) : (
-                <div className="dashboard-cards">
-                    {cards.map((card) => (
-                        <SummaryCard
-                            key={card.id}
-                            title={card.title}
-                            value={card.value}
-                            icon={card.icon}
-                            variant={card.variant}
-                            valueVariant={card.valueVariant}
-                            description={card.description}
+            ) : !error ? (
+                <>
+                    <div className="dashboard-cards">
+                        {/* Cards */}
+                        {cards.map((card) => (
+                            <SummaryCard
+                                key={card.id}
+                                title={card.title}
+                                value={card.value}
+                                icon={card.icon}
+                                variant={card.variant}
+                                valueVariant={card.valueVariant}
+                                description={card.description}
+                            />
+                        ))}
+
+                    </div>
+
+                    <div className="dashboard-charts">
+                        {/*Gráficos */}
+                        <FinancialComparisonChart
+                            data={financialComparisonData}
                         />
-                    ))}
-                </div>
-            )}
+
+                    </div>
+                </>
+            ) : null}
+
 
         </section>
     )

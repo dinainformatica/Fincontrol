@@ -42,6 +42,12 @@
     gap: 20px;
 }
 
+.dashboard-charts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+}
+
 /* Responsividade */
 @media (max-width: 600px) {
     .dashboard-heading h1 {
