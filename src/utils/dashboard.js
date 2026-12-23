@@ -13,7 +13,7 @@ export function calculateDashboardSummary(
         received: incomeSummary.completed,
         paid: expenseSummary.completed,
 
-        received: incomeSummary.pending,
+        receivable: incomeSummary.pending,
         payable: expenseSummary.pending,
 
         overdueIncome: incomeSummary.overdue,
@@ -36,7 +36,7 @@ export function getFinancialComparisonData(summary) {
         {
             name: 'Receitas',
             expected: summary.totalIncome,
-            realized: summary.realized
+            realized: summary.received
         },
         {
             name: 'Despesas',

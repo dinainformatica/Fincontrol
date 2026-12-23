@@ -35,10 +35,7 @@
 /* Grid dos Card de KPI */
 .dashboard-cards {
     display: grid;
-    grid-template-columns: repeat(
-        auto-fit,
-        minmax(min(100%, 230px), 1fr)
-    );
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
 }
 
@@ -49,9 +46,17 @@
 }
 
 /* Responsividade */
+@media (max-width: 1200px) {
+    .dashboard-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
 @media (max-width: 600px) {
     .dashboard-heading h1 {
         font-size: 22px;
     }
 
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
 }
