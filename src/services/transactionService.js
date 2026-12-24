@@ -129,9 +129,65 @@ export async function createTransactions(
         .insert(transactions)
         .select();
 
-        if(error) {
+    if (error) {
+        throw error;
+    }
+
+    return data;
+}
+
+export async function getUpcomingExpenses(
+    userId,
+    endDate
+) {
+
+    const pageSize = 100;
+
+    let offset = 0;
+    let transactions = [];
+
+    while (true) {
+
+        const { data, error } = await supabase
+            .from('transactions')
+            .select(`
+                    id,
+                    description,
+                    amount,
+                    due_date,
+                    status,
+                    category:categories!transactions_category_fk (
+                        id,
+                        name,
+                        color,
+                        icon
+                    )
+                `)
+            .eq('user_id', userId)
+            .eq('type', 'expense')
+            .eq('status', 'pending')
+            .lte('due_date', endDate)
+            .order('due_date', { ascending: true })
+            .range(
+                offset,
+                offset + pageSize - 1
+            );
+
+        if (error) {
             throw error;
         }
 
-    return data;
+        transactions = [
+            ...transactions,
+            ...data
+        ];
+
+        if (data.length < pageSize) {
+            break
+        }
+
+        offset += pageSize;
+    }
+
+    return transactions;
 }

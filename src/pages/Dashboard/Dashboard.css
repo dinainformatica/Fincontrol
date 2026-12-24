@@ -46,6 +46,13 @@
     gap: 20px;
 }
 
+.dashboard-charts-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
 /* Responsividade */
 @media (max-width: 1200px) {
     .dashboard-cards {

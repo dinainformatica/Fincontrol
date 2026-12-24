@@ -1,10 +1,13 @@
+import { Label } from 'recharts';
 import { toCents } from './currency';
+
+import { toLocalDateString } from './dates';
 
 export function calculateDashboardSummary(
     incomeSummary,
     expenseSummary
 ) {
-    
+
     return {
 
         totalIncome: incomeSummary.total,
@@ -58,7 +61,7 @@ export function getExpenseByCategoryDate(transactions) {
 
             const categoryColor = category?.color || '#94a3b8';
 
-            if(!accumulador[categoryId]) {
+            if (!accumulador[categoryId]) {
 
                 accumulador[categoryId] = {
                     id: categoryId,
@@ -96,4 +99,99 @@ export function getExpenseByCategoryDate(transactions) {
                 : 0
         }))
         .sort((a, b) => b.value - a.value);
+}
+
+export function getUpcomingEndDate(days = 7) {
+
+    const date = new Date();
+
+    date.setDate(
+        date.getDate() + days
+    );
+
+    return toLocalDateString(date);
+}
+
+
+export function getDueDateStatus(
+    dueDate,
+    today = toLocalDateString()
+) {
+
+    const due = Date.parse(
+        `${dueDate}T00:00:00Z`
+    );
+
+    const current = Date.parse(
+        `${today}T00:00:00Z`
+    );
+
+    const difference = Math.round(
+        (due - current) / 86400000
+    );
+
+    if (difference < 0) {
+
+        const days = Math.abs(difference);
+
+        return {
+            label: days === 1
+                ? 'Vencida há 1 dia'
+                : `Vencida há ${days} dias`,
+            variant: 'danger'
+        };
+    }
+
+    if (difference === 0) {
+
+        return {
+            label: 'Vence hoje',
+            variant: 'warning'
+        };
+    }
+
+    return {
+        label: difference === 1
+            ? 'Vence amanhã'
+            : `Em ${difference} dias`,
+
+        variant: difference <= 3
+            ? 'warning'
+            : 'default'
+    };
+}
+
+
+export function calculateUpcomingSummary(
+    transactions,
+    today = toLocalDateString()
+) {
+
+    return transactions.reduce(
+        (summary, transaction) => {
+
+            const amount = toCents(
+                transaction.amount
+            );
+
+            if (transaction.due_date < today) {
+
+                summary.overdueCents += amount;
+                summary.overdueCount += 1;
+            } else {
+
+                summary.upcomingCents += amount;
+                summary.upcomingCount += 1;
+            }
+
+            return summary;
+        },
+
+        {
+            overdueCents: 0,
+            overdueCount: 0,
+            upcomingCount: 0,
+            upcomingCents: 0
+        }
+    );
 }

@@ -29,6 +29,8 @@ import FinancialComparisonChart from '../../components/Charts/FinancialCompariso
 
 import ExpenseCategoryChart from '../../components/Charts/ExpenseCategoryChart/ExpenseCategoryChart'
 
+import UpcomingExpenses from '../../components/UpcomingExpenses/UpcomingExpenses'
+
 import './Dashboard.css'
 
 function Dashboard() {
@@ -220,14 +222,22 @@ function Dashboard() {
 
                     <div className="dashboard-charts">
                         {/*Gráficos */}
+                       <div className="dashboard-charts-column">
+
                         <FinancialComparisonChart
                             data={financialComparisonData}
                         />
+
+                        <UpcomingExpenses />
+                       </div>
+
+                       <div className="dashboard-charts-column">
 
                         <ExpenseCategoryChart
                             data={expenseCategoryData}
                             total={dashboardSummary.totalExpense}
                         />
+                       </div>
 
                     </div>
                 </>
