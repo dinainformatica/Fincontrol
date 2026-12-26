@@ -1,16 +1,28 @@
+import { useState } from 'react'
+
 import { 
-  CalendarDays,
   ChartNoAxesCombined,
   ChartColumn,
   ChartPie,
   Table2 
 } from 'lucide-react';
 
+import ReportPeriodFilter from '../../components/ReportPeriodFilter/ReportPeriodFilter';
+
+import {
+  getReportPeriod
+} from '../../utils/reports'
+
 import './Relatorios.css';
 
 
 
 function Relatorios() {
+
+  const [period, setPeriod] = useState(
+    () => getReportPeriod()
+  );
+
   return (
     <section className="reports">
 
@@ -28,30 +40,10 @@ function Relatorios() {
       </header>
 
       {/* Filtro de período */}
-      <section className="reports-panel">
-
-        <div className="reports-panel-header">
-
-          <div className="reports-panel-icon">
-            <CalendarDays size={22} />
-          </div>
-
-          <div>
-            <h2>Período de análise</h2>
-
-            <p>
-              Selecione o intervalo desejado.
-            </p>
-          </div>
-        </div>
-
-        <div className="reports-placeholder reports-placeholder-compact">
-
-          <p>
-            Filtro de período em desenvolvimento.
-          </p>
-        </div>
-      </section>
+      <ReportPeriodFilter
+        period={period}
+        onApply={setPeriod}
+      />
 
       {/* Indicadores financeiros */}
       <div className="reports-summary">

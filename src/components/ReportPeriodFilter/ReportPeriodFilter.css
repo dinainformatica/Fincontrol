@@ -1,0 +1,339 @@
+
+.report-period-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+
+    min-width: 0;
+    padding: 24px;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Cabeçalho */
+
+.report-filter-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.report-filter-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+
+    color: var(--primary);
+    background-color: var(--primary-light);
+    border-radius: var(--radius-md);
+}
+
+.report-filter-header h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.report-filter-header p {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+/* Formulário */
+
+.report-filter-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Períodos predefinidos */
+
+.report-filter-presets {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.report-preset-button {
+    padding: 9px 14px;
+
+    background-color: transparent;
+    color: var(--text-secondary);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.report-preset-button:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.report-preset-button.active {
+    color: var(--primary);
+    background-color: var(--primary-light);
+    border-color: var(--primary);
+    font-weight: 600;
+}
+
+/* Campos de data */
+
+.report-filter-controls {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.report-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    flex: 1;
+    min-width: 150px;
+    max-width: 240px;
+}
+
+.report-filter-field label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.report-filter-field input {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 0 12px;
+
+    background-color: var(--surface);
+    color: var(--text-primary);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+
+    font-family: inherit;
+    font-size: 14px;
+
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.report-filter-field input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+/* Botões */
+
+.report-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-left: auto;
+}
+
+.report-reset-button,
+.report-apply-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 42px;
+    padding: 0 16px;
+
+    border-radius: var(--radius-md);
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.report-reset-button {
+    background-color: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+}
+
+.report-reset-button:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.report-apply-button {
+    background-color: var(--primary);
+    color: #ffffff;
+    border: 1px solid var(--primary);
+}
+
+.report-apply-button:hover:not(:disabled) {
+    filter: brightness(0.92);
+}
+
+.report-apply-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.report-period-filter button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+/* Mensagens de validação */
+
+.report-filter-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 12px;
+
+    color: #dc2626;
+    background-color: #fef2f2;
+
+    border: 1px solid #fecaca;
+    border-radius: var(--radius-md);
+
+    font-size: 13px;
+}
+
+.report-filter-error svg {
+    flex-shrink: 0;
+}
+
+/* Período aplicado */
+
+.report-filter-applied {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    padding-top: 16px;
+
+    border-top: 1px solid var(--border);
+
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.report-filter-applied svg {
+    color: var(--primary);
+    flex-shrink: 0;
+}
+
+.report-filter-applied strong {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.report-filter-applied small {
+    margin-left: auto;
+    color: #d97706;
+    font-size: 12px;
+}
+
+/* Responsividade */
+
+@media (max-width: 900px) {
+
+    .report-filter-field {
+        max-width: none;
+    }
+
+    .report-filter-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .report-period-filter {
+        padding: 16px;
+        gap: 16px;
+    }
+
+    .report-filter-header h2 {
+        font-size: 16px;
+    }
+
+    .report-filter-presets {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .report-preset-button {
+        padding: 10px 8px;
+        font-size: 12px;
+    }
+
+    .report-filter-controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .report-filter-field {
+        min-width: 0;
+    }
+
+    .report-filter-actions {
+        grid-column: 1 / -1;
+    }
+
+    .report-reset-button,
+    .report-apply-button {
+        flex: 1;
+        padding: 0 10px;
+    }
+
+    .report-filter-applied small {
+        width: 100%;
+        margin-left: 24px;
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    .report-filter-controls {
+        grid-template-columns: 1fr;
+    }
+
+    .report-filter-actions {
+        flex-direction: column;
+    }
+
+    .report-reset-button,
+    .report-apply-button {
+        width: 100%;
+    }
+
+}
