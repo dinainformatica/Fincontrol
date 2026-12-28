@@ -2,7 +2,6 @@ import { useState} from 'react'
 
 import {
   ChartNoAxesCombined,
-  ChartColumn,
   ChartPie,
   Table2,
   RefreshCcw,
@@ -15,7 +14,9 @@ import ReportPeriodFilter from '../../components/ReportPeriodFilter/ReportPeriod
 
 import { useReports } from '../../hooks/useReports';
 
-import ReportSummary from '../../components/ReportSummary/ReportSummary'
+import ReportSummary from '../../components/ReportSummary/ReportSummary';
+
+import ReportFinancialChart  from '../../components/ReportFinancialChart/ReportFinancialChart';
 
 import {
   getReportPeriod
@@ -37,6 +38,7 @@ function Relatorios() {
 
   const {
     summary,
+    monthlyData,
     loading,
     error,
     reload,
@@ -85,7 +87,7 @@ function Relatorios() {
             className='reports-spin reports-state-loader'
           />
 
-          <h3>Carregando relatótios</h3>
+          <h3>Carregando relatórios</h3>
 
           <p>Consultando os lançamentos do período selecionado.</p>
 
@@ -132,29 +134,11 @@ function Relatorios() {
           />
 
           {/* Evolução financeira */}
-          <section className="reports-panel">
-
-            <div className="reports-panel-header">
-
-              <div className="reports-panel-icon">
-                <ChartColumn size={22} />
-              </div>
-
-              <div>
-                <h2>Evolução financeira</h2>
-
-                <p>Comparativo mensal de receitas e despesas.</p>
-              </div>
-            </div>
-
-            <div className="reports-placeholder">
-              <ChartColumn size={40} />
-
-              <p>
-                Gráfico de evolução financeira
-              </p>
-            </div>
-          </section>
+          <ReportFinancialChart
+            monthlyData={monthlyData}
+            mode={reportMode}
+          />
+          
 
           {/* Gráficos secundários */}
           <div className="reports-charts">

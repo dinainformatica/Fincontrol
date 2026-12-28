@@ -404,3 +404,28 @@ export function calculateReportSummary(monthlyDate) {
         monthCount: monthlyDate.length
     };
 }
+
+export function getFinancialEvolutionData(
+        monthlyData,
+        mode = 'expected'
+    ) {
+        const isExpected = mode === 'expected';
+
+        return monthlyData.map((month) => ({
+            key: month.key,
+
+            label: month.label,
+
+            income: isExpected
+                ? month.income
+                : month.received,
+
+            expense: isExpected
+                ? month.expense
+                : month.paid,
+
+            balance: isExpected
+                ? month.expectedBalance
+                : month.realizedBalance
+        }));
+    }
