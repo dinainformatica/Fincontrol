@@ -17,7 +17,9 @@ import {
     LogOut,
     X,
     LoaderCircle
-} from 'lucide-react'
+} from 'lucide-react';
+
+import logo from '../../assets/logo.webp';
 
 import "./Sidebar.css"
 import { NavLink } from 'react-router';
@@ -62,7 +64,7 @@ function Sidebar({ isOpen, onClose}) {
 
         <div className="sidebar-brand">
             <div className="sidebar-logo">
-                <Wallet size={24} />
+                <img src={logo} alt="logo" className='logo-img'/>
             </div>
 
             <div className="sidebar-brand-text">

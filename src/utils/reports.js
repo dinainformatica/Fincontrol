@@ -1,5 +1,7 @@
 import { toLocalDateString } from './dates';
 
+import { toCents } from './currency';
+
 export const REPORT_PERIODS = [
     {
         value: 'current-month',
@@ -39,17 +41,17 @@ export function getReportPeriod(
     switch (present) {
 
         case 'current-month':
-        startDate = new Date(year, month, 1);
-        endDate = new Date(year, month + 1, 0);
+            startDate = new Date(year, month, 1);
+            endDate = new Date(year, month + 1, 0);
 
-        break;
+            break;
 
         case 'previous-month':
             startDate = new Date(year, month - 1, 1);
             endDate = new Date(year, month, 0);
 
             break;
-        
+
         case 'last-3-months':
             startDate = new Date(year, month - 2, 1);
             endDate = new Date(year, month + 1, 0);
@@ -61,8 +63,8 @@ export function getReportPeriod(
             endDate = new Date(year, month + 1, 0);
 
             break;
-        
-        default: 
+
+        default:
             startDate = new Date(year, month, 1);
             endDate = new Date(year, month + 1, 0);
     }
@@ -78,7 +80,7 @@ export function validateReportPeriod(period) {
 
     const { startDate, endDate } = period;
 
-    if(!startDate || !endDate) {
+    if (!startDate || !endDate) {
         return 'Informe as datas inicial e final.';
     }
 
@@ -87,4 +89,227 @@ export function validateReportPeriod(period) {
     }
 
     return '';
+}
+
+export function getMonthKey(date) {
+
+    return date.slice(0, 7);
+
+}
+
+export function getMonthLabel(monthKey) {
+
+    const [year, month] = monthKey
+        .split('-')
+        .map(Number);
+
+    const date = new Date(
+        year,
+        month - 1,
+        1
+    );
+
+    return new Intl.DateTimeFormat('pt-BR', {
+        month: 'short',
+        year: 'numeric'
+    })
+
+        .format(date)
+        .replace('.', '')
+        .replace(' de ', '/');
+}
+
+export function generateReportMonths(period) {
+
+    const error = validateReportPeriod(period);
+
+    if (error) {
+        throw new Error(error);
+    }
+
+    const [startYear, startMonth] = period.startDate
+        .split('-')
+        .map(Number);
+
+    const [endYear, endMonth] = period.endDate
+        .split('-')
+        .map(Number);
+
+    const current = new Date(
+        startYear,
+        startMonth - 1,
+        1
+    );
+
+    const end = new Date(
+        endYear,
+        endMonth - 1,
+        1
+    );
+
+    const months = [];
+
+    while (current <= end) {
+
+        const year = current.getFullYear();
+
+        const month = String(
+            current.getMonth() + 1
+        ).padStart(2, '0');
+
+        const key = `${year}-${month}`;
+
+        months.push({
+            key,
+            label: getMonthLabel(key),
+
+            income: 0,
+            expense: 0,
+
+            received: 0,
+            paid: 0,
+
+            receivable: 0,
+            payable: 0,
+
+            expectedBalance: 0,
+            realizedBalance: 0,
+
+            accumulatedExpectedBalance: 0,
+            accumulatedRealizedBalance: 0,
+
+            transactionCount: 0
+        });
+
+        current.setMonth(
+            current.getMonth() + 1
+        );
+    }
+
+    return months;
+}
+
+export function groupTransactionsByMonth(
+    transactions,
+    period
+) {
+
+    const months = generateReportMonths(period);
+
+    const monthMap = new Map(
+        months.map((month) => [
+            month.key,
+            month
+        ])
+    );
+
+    for (const transaction of transactions) {
+
+        const date = transaction.due_date;
+
+        if (!date) {
+            continue;
+        }
+
+        if (
+            date < period.startDate ||
+            date > period.endDate
+        ) {
+            continue;
+        }
+
+        const key = getMonthKey(date);
+
+        const month = monthMap.get(key);
+
+        if (!month) {
+            continue;
+        }
+
+        const amount = toCents(
+            transaction.amount || 0
+        );
+
+        if (transaction.type === 'income') {
+
+            month.income += amount;
+
+            if (transaction.status === 'received') {
+                month.received += amount;
+            } else {
+                month.receivable += amount;
+            }
+        } else if (transaction.type === 'expense') {
+
+            month.expense += amount;
+
+            if (transaction.status === 'paid') {
+                month.paid += amount;
+            } else {
+                month.payable += amount;
+            }
+        } else {
+            continue;
+        }
+
+        month.transactionCount++;
+    }
+
+    let accumulatedExpected = 0;
+    let accumulatedRealized = 0;
+
+    return months.map((month) => {
+
+        const expectedBalance = month.income - month.expense;
+
+        const realizedBalance = month.received - month.paid;
+
+        accumulatedExpected += expectedBalance;
+        accumulatedRealized += realizedBalance;
+
+        return {
+            key: month.key,
+            label: month.label,
+
+            income: month.income / 100,
+            expense: month.expense / 100,
+
+            received: month.received / 100,
+            paid: month.paid / 100,
+
+            receivable: month.receivable / 100,
+            payable: month.payable / 100,
+
+            expectedBalance: expectedBalance / 100,
+
+            realizedBalance: realizedBalance / 100,
+
+            accumulatedExpectedBalance: accumulatedExpected / 100,
+            accumulatedRealizedBalance: accumulatedRealized / 100,
+
+            transactionCount: month.transactionCount
+        };
+    });
+}
+
+export function calculateSavingsRate(
+    income,
+    expense
+) {
+
+    const incomeCents = toCents(income);
+
+    const expenseCents = toCents(expense);
+
+    if (incomeCents <= 0) {
+        return null;
+    }
+
+    const balance = incomeCents - expenseCents;
+
+    return Number(
+        (
+            (balance / incomeCents) * 100
+        ).toFixed(2)
+    )
 }

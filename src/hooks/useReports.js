@@ -2,7 +2,8 @@
 import {
     useState,
     useEffect,
-    useCallback
+    useCallback,
+    useMemo
 } from 'react';
 
 import { supabase } from '../services/supabase';
@@ -10,6 +11,10 @@ import { supabase } from '../services/supabase';
 import {
     getReportData
 } from '../services/reportService';
+
+import {
+    groupTransactionsByMonth
+} from '../utils/reports'
 
 const EMPTY_DATA = {
     transactions: [],
@@ -118,10 +123,31 @@ export function useReports(period) {
         requestKey
     ]);
 
+    const monthlyData = useMemo(() => {
+        if(loading || error) {
+            return [];
+        }
+
+        return groupTransactionsByMonth(
+            data.transactions,
+            {
+                startDate,
+                endDate
+            }
+        );
+    }, [
+        data.transactions,
+        startDate,
+        endDate,
+        loading,
+        error
+    ]);
+
     return {
         transactions: data.transactions,
         incomes: data.incomes,
         expenses: data.expenses,
+        monthlyData,
         loading,
         error,
         reload,

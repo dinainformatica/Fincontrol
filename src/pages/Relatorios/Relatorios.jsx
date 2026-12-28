@@ -1,8 +1,4 @@
-import { useState, useEffect } from 'react'
-
-import { supabase } from '../../services/supabase';
-
-import { getReportData } from '../../services/reportService'
+import { useState} from 'react'
 
 import {
   ChartNoAxesCombined,
@@ -126,7 +122,7 @@ function Relatorios() {
         <>
           {/* Indicadores financeiros */}
           <div className="reports-summary reports-summary-test">
-           <article className='reports-summary-card'>
+            <article className='reports-summary-card'>
 
               <span>Total de lançamentos</span>
 
@@ -137,34 +133,34 @@ function Relatorios() {
               <small>
                 Registros encontrados no período
               </small>
-           </article>
+            </article>
 
-           <article className="reports-summary-card">
+            <article className="reports-summary-card">
 
-            <span>Receitas cadastradas</span>
+              <span>Receitas cadastradas</span>
 
-            <strong className="reports-value-positive">
-              {incomes.length}
-            </strong>
+              <strong className="reports-value-positive">
+                {incomes.length}
+              </strong>
 
-            <small>
-              Lançamentos de entrada
-            </small>
+              <small>
+                Lançamentos de entrada
+              </small>
 
-           </article>
+            </article>
 
-           <article className="reports-summary-card">
+            <article className="reports-summary-card">
 
-            <span>Despesas cadastradas</span>
+              <span>Despesas cadastradas</span>
 
-            <strong className="reports-value-negative">
-              {expenses.length}
-            </strong>
+              <strong className="reports-value-negative">
+                {expenses.length}
+              </strong>
 
-            <small>
-              Lançamentos de saída
-            </small>
-           </article>
+              <small>
+                Lançamentos de saída
+              </small>
+            </article>
           </div>
 
           {/* Evolução financeira */}
