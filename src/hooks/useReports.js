@@ -13,7 +13,8 @@ import {
 } from '../services/reportService';
 
 import {
-    groupTransactionsByMonth
+    groupTransactionsByMonth,
+    calculateReportSummary
 } from '../utils/reports'
 
 const EMPTY_DATA = {
@@ -143,11 +144,17 @@ export function useReports(period) {
         error
     ]);
 
+    const summary = useMemo(() => {
+
+        return calculateReportSummary(monthlyData);
+    }, [monthlyData]);
+
     return {
         transactions: data.transactions,
         incomes: data.incomes,
         expenses: data.expenses,
         monthlyData,
+        summary,
         loading,
         error,
         reload,

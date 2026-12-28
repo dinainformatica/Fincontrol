@@ -313,3 +313,94 @@ export function calculateSavingsRate(
         ).toFixed(2)
     )
 }
+
+export function calculateReportSummary(monthlyDate) {
+
+    const totals = monthlyDate.reduce(
+        (accumulator, month) => {
+            accumulator.totalIncome += toCents(
+                month.income
+            );
+
+            accumulator.totalExpense += toCents(
+                month.expense
+            );
+
+            accumulator.received += toCents(
+                month.received
+            );
+
+            accumulator.paid += toCents(
+                month.paid
+            );
+
+            accumulator.receivable += toCents(
+                month.receivable
+            );
+
+            accumulator.payable += toCents(
+                month.payable
+            );
+
+            accumulator.transactionCount += month.transactionCount;
+
+            return accumulator;
+        },
+
+        {
+            totalIncome: 0,
+            totalExpense: 0,
+            received: 0,
+            paid: 0,
+            receivable: 0,
+            payable: 0,
+            transactionCount: 0
+        }
+    );
+
+    const totalIncome = totals.totalIncome / 100;
+
+    const totalExpense = totals.totalExpense / 100;
+
+    const received = totals.received / 100;
+
+    const paid = totals.paid / 100;
+
+    const expectedBalance = (
+        totals.totalIncome - totalExpense
+    ) / 100;
+
+    const realizedBalance = (
+        totals.received - totals.paid
+    ) / 100;
+
+    return {
+
+        totalIncome,
+        totalExpense,
+
+        received,
+        paid,
+
+        receivable: totals.receivable / 100,
+
+        payable: totals.payable / 100,
+
+        expectedBalance,
+        realizedBalance,
+
+        expectedSavingsRate: calculateSavingsRate(
+            totalIncome,
+            totalExpense
+        ),
+
+        realizedSaveingsRate: calculateSavingsRate(
+            received,
+            paid
+        ),
+
+        transactionCount: totals.transactionCount,
+
+        monthCount: monthlyDate.length
+    };
+}

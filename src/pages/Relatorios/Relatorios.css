@@ -74,44 +74,6 @@
     color: var(--text-secondary);
 }
 
-/* Indicadores */
-.reports-summary {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
-}
-
-.reports-summary-card {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-
-    min-width: 0;
-    padding: 20px;
-
-    background-color: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-}
-
-.reports-summary-card span {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text-secondary);
-}
-
-.reports-summary-card strong {
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.reports-summary-card small {
-    font-size: 13px;
-    color: var(--text-secondary);
-}
-
 /* Grid dos gráficos */
 .reports-charts {
     display: grid;

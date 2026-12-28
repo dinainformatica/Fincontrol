@@ -1,0 +1,249 @@
+.report-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    min-width: 0;
+}
+
+/* Cabeçalho */
+.report-summary-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.report-summary-heading h2 {
+    margin: 0 0 4px;
+
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.report-summary-heading p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+/* Alternância de visualização */
+.report-summary-mode {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    padding: 4px;
+
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: --radius-md;
+}
+
+.report-summary-mode button {
+    min-height: 34px;
+    padding: 0 16px;
+
+    background-color: transparent;
+    color: var(--text-secondary);
+
+    border: none;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.report-summary-mode button:hover {
+    color: var(--primary);
+}
+
+.report-summary-mode button.active {
+    background-color: var(--primary-light);
+    color: var(--primary);
+
+    font-weight: 600;
+}
+
+.report-summary-mode button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* Grid dos indicadores */
+.report-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+/* Cards */
+.report-indicator {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    min-width: 0;
+    min-height: 140px;
+    padding: 20px;
+
+    background-color: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+
+    box-shadow: var(--shadow-sm);
+
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.report-indicator:hover {
+    border-color: var(--primary);
+}
+
+/* Cabeçalho do card */
+.report-indicator-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.report-indicator-header > span {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+/* Ícones */
+.report-indicator-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+
+    border-radius: var(--radius-md);
+}
+
+.report-indicator-icon.income {
+    color: #059669;
+    background-color: #d1fae5;
+}
+
+.report-indicator-icon.expense {
+    color: #ef4444;
+    background-color: #fee2e2;
+}
+
+.report-indicator-icon.balance {
+    color: #2563eb;
+    background-color: #dbeafe;
+}
+
+.report-indicator-icon.savings {
+    color: #059669;
+    background-color: #d1fae5;
+}
+
+
+/* Valores */
+.report-indicator-value {
+    font-size: clamp(20px, 1.6vw, 28px);
+    font-weight: 700;
+    line-height: 1.3;
+
+    letter-spacing: -0.5px;
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+.report-indicator-value.positive {
+    color: #10b981;
+}
+
+.report-indicator-value.negative {
+    color: #ef4444;
+}
+
+.report-indicator-value.neutral {
+    color: var(--text-primary);
+}
+
+.report-indicator small {
+    margin-top: auto;
+
+    font-size: 12px;
+    line-height: 1.5;
+
+    color: var(--text-secondary);
+}
+
+/* Responsividade */
+@media (max-width: 1200px) {
+    .report-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .report-summary-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .report-summary-mode {
+        width: 100%;
+    }
+
+    .report-summary-mode button {
+        flex: 1;
+    }
+
+    .report-summary-grid {
+        gap: 12px;
+    }
+
+    .report-indicator {
+        min-height: 130px;
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .report-indicator-header > span {
+        font-size: 12px;
+    }
+
+    .report-indicator-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .report-indicator-icon svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .report-indicator-value {
+        font-size: 20px;
+    }
+
+    .report-indicator small {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 380px) {
+    .report-summary-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

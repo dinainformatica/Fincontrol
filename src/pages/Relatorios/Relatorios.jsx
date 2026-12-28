@@ -15,6 +15,8 @@ import ReportPeriodFilter from '../../components/ReportPeriodFilter/ReportPeriod
 
 import { useReports } from '../../hooks/useReports';
 
+import ReportSummary from '../../components/ReportSummary/ReportSummary'
+
 import {
   getReportPeriod
 } from '../../utils/reports'
@@ -29,10 +31,12 @@ function Relatorios() {
     () => getReportPeriod()
   );
 
+  const [reportMode, setReportMode] = useState(
+    'expected'
+  )
+
   const {
-    transactions,
-    incomes,
-    expenses,
+    summary,
     loading,
     error,
     reload,
@@ -121,47 +125,11 @@ function Relatorios() {
       ) : (
         <>
           {/* Indicadores financeiros */}
-          <div className="reports-summary reports-summary-test">
-            <article className='reports-summary-card'>
-
-              <span>Total de lançamentos</span>
-
-              <strong>
-                {transactions.length}
-              </strong>
-
-              <small>
-                Registros encontrados no período
-              </small>
-            </article>
-
-            <article className="reports-summary-card">
-
-              <span>Receitas cadastradas</span>
-
-              <strong className="reports-value-positive">
-                {incomes.length}
-              </strong>
-
-              <small>
-                Lançamentos de entrada
-              </small>
-
-            </article>
-
-            <article className="reports-summary-card">
-
-              <span>Despesas cadastradas</span>
-
-              <strong className="reports-value-negative">
-                {expenses.length}
-              </strong>
-
-              <small>
-                Lançamentos de saída
-              </small>
-            </article>
-          </div>
+          <ReportSummary
+            summary={summary}
+            mode={reportMode}
+            onModeChange={setReportMode}
+          />
 
           {/* Evolução financeira */}
           <section className="reports-panel">
