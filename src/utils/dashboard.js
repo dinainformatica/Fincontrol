@@ -1,4 +1,3 @@
-import { Label } from 'recharts';
 import { toCents } from './currency';
 
 import { toLocalDateString } from './dates';

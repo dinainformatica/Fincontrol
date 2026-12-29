@@ -12,6 +12,11 @@ export const REPORT_PERIODS = [
         label: 'Mês anterior'
     },
     {
+        value: 'next-month',
+        label: 'Próximo mês'
+    },
+
+    {
         value: 'last-6-months',
         label: 'Últimos 6 meses'
     },
@@ -31,6 +36,30 @@ export function getReportPeriod(
     present = DEFAULT_REPORT_PERIOD,
     referenceDate = new Date()
 ) {
+
+    if (present === 'next-month') {
+
+        const year = referenceDate.getFullYear();
+        const month = referenceDate.getMonth();
+
+        const startDate = new Date(
+            year,
+            month + 1,
+            1
+        );
+
+        const endDate = new Date(
+            year,
+            month + 2,
+            0
+        );
+
+        return {
+            present,
+            startDate: toLocalDateString(startDate),
+            endDate: toLocalDateString(endDate)
+        };
+    }
 
     const year = referenceDate.getFullYear();
     const month = referenceDate.getMonth();
@@ -234,7 +263,7 @@ export function groupTransactionsByMonth(
 
             month.income += amount;
 
-            if (transaction.status === 'received') {
+            if (transaction.status === 'completed') {
                 month.received += amount;
             } else {
                 month.receivable += amount;
@@ -243,7 +272,7 @@ export function groupTransactionsByMonth(
 
             month.expense += amount;
 
-            if (transaction.status === 'paid') {
+            if (transaction.status === 'completed') {
                 month.paid += amount;
             } else {
                 month.payable += amount;
@@ -406,26 +435,26 @@ export function calculateReportSummary(monthlyDate) {
 }
 
 export function getFinancialEvolutionData(
-        monthlyData,
-        mode = 'expected'
-    ) {
-        const isExpected = mode === 'expected';
+    monthlyData,
+    mode = 'expected'
+) {
+    const isExpected = mode === 'expected';
 
-        return monthlyData.map((month) => ({
-            key: month.key,
+    return monthlyData.map((month) => ({
+        key: month.key,
 
-            label: month.label,
+        label: month.label,
 
-            income: isExpected
-                ? month.income
-                : month.received,
+        income: isExpected
+            ? month.income
+            : month.received,
 
-            expense: isExpected
-                ? month.expense
-                : month.paid,
+        expense: isExpected
+            ? month.expense
+            : month.paid,
 
-            balance: isExpected
-                ? month.expectedBalance
-                : month.realizedBalance
-        }));
-    }
+        balance: isExpected
+            ? month.expectedBalance
+            : month.realizedBalance
+    }));
+}

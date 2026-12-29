@@ -35,7 +35,8 @@ import { usePeriod } from '../../hooks/usePeriod';
 
 import {
     filterTransactions,
-    calculateTransactionSummary
+    calculateTransactionSummary,
+    sortTransactions
 } from '../../utils/transactionUtils'
 
 import {
@@ -150,11 +151,19 @@ function TransactionsPage({ type }) {
 
     const busy = submitting || Boolean(processingId);
 
-    // Filtrar por situação
+    // Filtrar e ordenar os lançamentos
 
-    const filteredTransactions = filterTransactions(transactions, filters);
+    const filteredTransactions = sortTransactions(
 
-    const summary = calculateTransactionSummary(filteredTransactions);
+        filterTransactions(
+            transactions,
+            filters
+        )
+    );
+
+    const summary = calculateTransactionSummary(
+        filteredTransactions
+    );
 
     const completionPercentage = summary.total > 0 
         ? Math.min(

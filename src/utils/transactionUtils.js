@@ -134,3 +134,39 @@ export function buildRecurringTransactions(
         })
     );
 }
+
+// Ordenar lançamentos por situação e vencimento
+export function sortTransactions(transactions) {
+
+    function getPriority(transaction) {
+
+        if(transaction.status === 'completed') {
+            return 2;
+        }
+
+        if (isOverdue(transaction)) {
+            return 0;
+        }
+
+        return 1;
+    }
+
+    return [...transactions].sort((a, b) => {
+
+        const priorityA = getPriority(a);
+
+        const priorityB = getPriority(b);
+
+        // Ordenar pela situação
+        if(priorityA !== priorityB) {
+            return priorityA - priorityB;
+        }
+
+        // Ordenar pela data de vencimento
+        const dateA = a.due_date || '9999-12-31';
+
+        const dateB = b.due_date || '9999-12-31';
+
+        return dateA.localeCompare(dateB);
+    });
+}
