@@ -18,6 +18,9 @@ import ReportSummary from '../../components/ReportSummary/ReportSummary';
 
 import ReportFinancialChart  from '../../components/ReportFinancialChart/ReportFinancialChart';
 
+import ReportBalanceChart from '../../components/ReportBalanceChart/ReportBalanceChart';
+
+
 import {
   getReportPeriod
 } from '../../utils/reports'
@@ -143,25 +146,14 @@ function Relatorios() {
           {/* Gráficos secundários */}
           <div className="reports-charts">
 
-            <section className="reports-panel">
-              <div className="reports-panel-header">
-                <div className="reports-panel-icon">
-                  <ChartNoAxesCombined size={22} />
-                </div>
+              {/* Evolução do saldo */}
 
-                <div>
-                  <h2>Evolução do saldo</h2>
+            <ReportBalanceChart
+              monthlyData={monthlyData}
+              mode={reportMode}
+            />
 
-                  <p>Acompanhe seu resultado financeiro.</p>
-                </div>
-              </div>
-
-              <div className="reports-placeholder">
-                <ChartNoAxesCombined size={40} />
-
-                <p>Gráfico de evolução do saldo</p>
-              </div>
-            </section>
+             {/* Despesas por categoria */}
 
             <section className="reports-panel">
               <div className="reports-panel-header">

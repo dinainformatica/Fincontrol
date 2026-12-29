@@ -458,3 +458,32 @@ export function getFinancialEvolutionData(
             : month.realizedBalance
     }));
 }
+
+export function getBalanceEvolutionData(
+    monthlyData,
+    mode = 'expected'
+) {
+    
+    const isExpected = mode === 'expected';
+
+    return monthlyData.map((month) => ({
+        key: month.key,
+        label: month.label,
+
+        income: isExpected
+            ? month.income
+            : month.received,
+
+        expense: isExpected
+            ? month.expense
+            : month.paid,
+
+        balance: isExpected
+            ? month.expectedBalance
+            : month.realizedBalance,
+
+        accumulatedBalance: isExpected
+            ? month.accumulatedExpectedBalance
+            : month.accumulatedRealizedBalance
+    }));
+}
