@@ -334,7 +334,7 @@ function ReportBalanceChart({
                                 data={chartData}
                                 margin={{
                                     top: 16,
-                                    right: 16,
+                                    right: 12,
                                     left: 0,
                                     bottom: 8
                                 }}
@@ -391,7 +391,7 @@ function ReportBalanceChart({
                                 <YAxis
                                     axisLine={false}
                                     tickLine={false}
-                                    width={65}
+                                    width={52}
                                     tickCount={5}
                                     domain={[
                                         (min) => Math.min(min, 0),
@@ -401,7 +401,7 @@ function ReportBalanceChart({
                                         `R$ ${axisFormatter.format(value)}`
                                     }
                                     tick={{
-                                        fontSize: 11,
+                                        fontSize: 10,
                                         fill: 'var(--text-secondary, #64748b)'
                                     }}
                                 />

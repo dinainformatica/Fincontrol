@@ -1,8 +1,6 @@
 import { useState} from 'react'
 
 import {
-  ChartNoAxesCombined,
-  ChartPie,
   Table2,
   RefreshCcw,
   AlertCircle,
@@ -19,6 +17,8 @@ import ReportSummary from '../../components/ReportSummary/ReportSummary';
 import ReportFinancialChart  from '../../components/ReportFinancialChart/ReportFinancialChart';
 
 import ReportBalanceChart from '../../components/ReportBalanceChart/ReportBalanceChart';
+
+import ReportCategoryChart from '../../components/ReportCategoryChart/ReportCategoryChart'
 
 
 import {
@@ -40,6 +40,7 @@ function Relatorios() {
   )
 
   const {
+    expenses,
     summary,
     monthlyData,
     loading,
@@ -155,27 +156,10 @@ function Relatorios() {
 
              {/* Despesas por categoria */}
 
-            <section className="reports-panel">
-              <div className="reports-panel-header">
-
-                <div className="reports-panel-icon">
-
-                  <ChartPie size={22} />
-                </div>
-
-                <div>
-                  <h2>Despesas por categoria</h2>
-
-                  <p>Distribuição dos gastos do período.</p>
-                </div>
-              </div>
-
-              <div className="reports-placeholder">
-                <ChartPie size={40} />
-
-                <p>Gráfico de despesas por categoria</p>
-              </div>
-            </section>
+            <ReportCategoryChart
+              transactions={expenses}
+              mode={reportMode}
+            />
           </div>
 
           {/* Resumo mensal */}

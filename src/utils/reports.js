@@ -487,3 +487,121 @@ export function getBalanceEvolutionData(
             : month.accumulatedRealizedBalance
     }));
 }
+
+export function getExpenseCategoryData(
+    transactions = [],
+    mode = 'expected'
+) {
+
+    const categoryMap = new Map();
+
+    let totalCents = 0;
+
+    for (const transaction of transactions) {
+
+        // Considerar somente despesas
+
+        if (transaction.type !== 'expense') {
+            continue;
+        }
+
+        // No modo realizado, considerar somente despesas pagas
+
+        if (
+            mode === 'realized' &&
+            transaction.status !== 'completed'
+        ) {
+            continue;
+        }
+
+        const amount = toCents(transaction.amount || 0);
+
+        if (amount <= 0) {
+            continue;
+        }
+
+        const category = transaction.category;
+
+        const categoryId =
+            category?.id ??
+            transaction.category_id ??
+            'uncategorized';
+
+        if (!categoryMap.has(categoryId)) {
+
+            categoryMap.set(categoryId, {
+
+                id: categoryId,
+
+                name: category?.name || 'Sem categoria',
+
+                color: category?.color || '#94a3b8',
+
+                icon: category?.icon || null,
+
+                amountCents: 0,
+
+                transactionCount: 0
+
+            });
+
+        }
+
+        const item = categoryMap.get(categoryId);
+
+        item.amountCents += amount;
+
+        item.transactionCount++;
+
+        totalCents += amount;
+
+    }
+
+    const categories = Array.from(
+        categoryMap.values()
+    )
+        .sort((a, b) => {
+
+            return (
+                b.amountCents - a.amountCents ||
+                a.name.localeCompare(b.name, 'pt-BR')
+            );
+
+        })
+        .map((category) => ({
+
+            id: category.id,
+
+            name: category.name,
+
+            color: category.color,
+
+            icon: category.icon,
+
+            value: category.amountCents / 100,
+
+            transactionCount: category.transactionCount,
+
+            percentage: totalCents > 0
+                ? (category.amountCents / totalCents) * 100
+                : 0
+
+        }));
+
+    return {
+
+        categories,
+
+        total: totalCents / 100,
+
+        categoryCount: categories.length,
+
+        transactionCount: categories.reduce(
+            (total, category) =>
+                total + category.transactionCount,
+            0
+        )
+
+    };
+
+}

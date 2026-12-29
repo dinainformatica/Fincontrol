@@ -352,5 +352,20 @@
         gap: 10px;
         font-size: 11px;
     }
+}
 
+@media (max-width: 340px) {
+    .balance-chart-summary {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .balance-chart-legend {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .balance-summary-item:first-child > strong {
+        flex-wrap:  wrap;
+        white-space: normal;
+    }
 }
