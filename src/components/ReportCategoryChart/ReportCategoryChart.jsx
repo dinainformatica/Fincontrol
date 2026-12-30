@@ -305,6 +305,14 @@ function ReportCategoryChart({
 
                                 <Tooltip
                                     content={<CategoryTooltip />}
+                                    wrapperStyle={{
+                                        zIndex: 100,
+                                        outline: 'none'
+                                    }}
+                                    allowEscapeViewBox={{
+                                        x: false,
+                                        y: false
+                                    }}
                                 />
 
                             </PieChart>

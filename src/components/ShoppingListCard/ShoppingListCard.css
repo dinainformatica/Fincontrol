@@ -1,0 +1,321 @@
+.shopping-list-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+
+    width: 100%;
+    min-width: 0;
+    padding: 20px;
+
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+
+    box-shadow: var(--shadow-sm);
+    box-sizing: border-box;
+
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.shopping-list-card:hover {
+    border-color: var(--primary);
+}
+
+/* Cabeçalho */
+.shopping-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.shopping-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 46px;
+    height: 46px;
+
+    flex-shrink: 0;
+
+    color: #059699;
+    background: #d1fae5;
+
+    border-radius: 10px;
+}
+
+.shopping-card-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.shopping-card-heading h3 {
+    margin: 0 0 5px;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.shopping-card-heading p {
+    margin: 0;
+
+    font-size: 12px;
+    line-height: 1.5;
+
+    color: var(--text-secondary);
+
+    overflow-wrap: anywhere;
+}
+
+/* Status e ações */
+.shopping-card-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.shopping-card-status {
+    padding: 6px 10px;
+
+    font-size: 11px;
+    font-weight: 500;
+    border-radius: 6px;
+}
+
+.shopping-card-status.planned {
+    color: #2563eb;
+    background: #dbeafe;
+}
+
+.shopping-card-status.in-progress {
+    color: #b45309;
+    background: #fef3c7;
+}
+
+.shopping-card-status.completed {
+    color: #047857;
+    background: #d1fae5;
+}
+
+.shopping-card-actions {
+    display: flex;
+    gap: 4px
+}
+
+.shopping-card-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+
+    color: var(--text-secondary);
+    background: transparent;
+
+    border: none;
+    border-radius: 6px;
+
+    cursor: pointer;
+}
+
+.shopping-card-actions button:hover {
+    color: var(--primary);
+    background: var(--primary-light);
+}
+
+.shopping-card-actions .shopping-delete-button:hover {
+    color: #dc2626;
+    background: #fee2e2;
+}
+
+.shopping-card-actions button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Valores */
+.shopping-card-values {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    padding: 16px 0;
+
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.shopping-card-value {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+    min-width: 0;
+}
+
+.shopping-card-value span {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.shopping-card-value strong {
+    font-size: 17px;
+    font-weight: 700;
+
+    color: var(--text-primary);
+
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.shopping-card-value .shopping-value-positive {
+    color: #059669;
+}
+
+.shopping-card-value .shopping-value-danger {
+    color: #dc2626;
+}
+
+.shopping-budget-warning {
+    margin: 0;
+
+    font-size: 12px;
+    color: #dc2626;
+}
+
+/* Progresso */
+.shopping-card-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.shopping-progress-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    font-size: 12px;
+}
+
+.shopping-progress-header span {
+    color: var(--text-secondary);
+}
+
+.shopping-progress-header strong {
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+.shopping-progress-track {
+    width: 100%;
+    height: 7px;
+
+    background: var(--border);
+
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.shopping-progress-bar {
+    height: 100%;
+    background: #10b981;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+/* Rodapé */
+.shopping-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.shopping-card-footer span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    font-size: 11px;
+
+    color: var(--text-secondary);
+}
+
+/* Botão abrir lista */
+.shopping-card-open {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    width: 100%;
+    min-height: 42px;
+    margin-top: auto;
+
+    color: var(--primary);
+    background: transparent;
+
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        color 0.2s,
+        background 0.2s;
+}
+
+.shopping-card-open:hover:not(:disabled) {
+    color: #ffffff;
+    background: var(--primary, #059669);
+}
+
+.shopping-card-open:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.shopping-list-card button:focus-visible {
+    outline: 2px solid var(--primary, #059669);
+    outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .shopping-list-card {
+        padding: 16px;
+        gap: 16px;
+    }
+
+    .shopping-card-icon {
+        width: 42px;
+        height: 42px;
+    }
+
+    .shopping-card-value strong {
+        font-size: 16px;
+    }
+
+    .shopping-card-actions button {
+        width: 44px;
+        height: 44px;
+    }
+
+    .shopping-card-open {
+        min-height: 44px;
+    }
+}
