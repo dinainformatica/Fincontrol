@@ -1,4 +1,11 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
+
+import { supabase } from "../../services/supabase";
+
+import {
+    getShoppingListsWithSummary,
+    getShoppingListDetails
+} from '../../services/shoppingService'
 
 import {
     ShoppingCart,
@@ -143,6 +150,91 @@ function Compras() {
         )
     }
 
+   useEffect(() => {
+
+    let active = true;
+
+    async function testShoppingService() {
+
+        try {
+
+            const {
+                data: { user },
+                error: authError
+            } = await supabase.auth.getUser();
+
+            if (authError) {
+                throw authError;
+            }
+
+            if (!user) {
+
+                throw new Error(
+                    'Usuário não autenticado.'
+                );
+
+            }
+
+            const realLists =
+                await getShoppingListsWithSummary(
+                    user.id
+                );
+
+            if (!active) return;
+
+            console.log(
+                'Listas de compras:',
+                realLists
+            );
+
+            console.table(realLists);
+
+            const testList = realLists.find(
+                list =>
+                    list.name === 'Supermercado - Teste'
+            );
+
+            if (testList) {
+
+                const details =
+                    await getShoppingListDetails(
+                        testList.id
+                    );
+
+                if (!active) return;
+
+                console.log(
+                    'Detalhes da lista:',
+                    details
+                );
+
+                console.table(details.items);
+
+            }
+
+        } catch (error) {
+
+            if (!active) return;
+
+            console.error(
+                'Erro no serviço de compras:',
+                error
+            );
+
+        }
+
+    }
+
+    testShoppingService();
+
+    return () => {
+
+        active = false;
+
+    };
+
+}, []);
+
     return (
         <section className="shopping-page">
 
@@ -158,7 +250,7 @@ function Compras() {
                     </p>
                 </div>
 
-                <button 
+                <button
                     className="shopping-primary-button"
                     type="button"
                     onClick={handleNewList}
@@ -197,12 +289,12 @@ function Compras() {
 
                         <Search size={18} />
 
-                        <input 
+                        <input
                             type="search"
                             placeholder="Pesquisar lista..."
                             aria-label="Pesquisar lista de compras"
                             value={search}
-                            onChange={event => 
+                            onChange={event =>
                                 setSearch(event.target.value)
                             }
                         />
@@ -224,13 +316,13 @@ function Compras() {
                         className="shopping-status-select"
                         aria-label="Filtrar listas por status"
                         value={statusFilter}
-                        onChange={event => 
+                        onChange={event =>
                             setStatusFilter(event.target.value)
                         }
                     >
 
                         {STATUS_FILTERS.map(filter => (
-                            <option 
+                            <option
                                 key={filter.value}
                                 value={filter.value}
                             >
@@ -314,7 +406,7 @@ function Compras() {
                         onClick={
                             lists.length === 0
                                 ? handleNewList
-                                : clearFilters   
+                                : clearFilters
                         }
                     >
 
