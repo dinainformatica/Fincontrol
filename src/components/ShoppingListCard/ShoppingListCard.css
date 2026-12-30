@@ -319,3 +319,17 @@
         min-height: 44px;
     }
 }
+
+@media (max-width: 340px) {
+    .shopping-card-values {
+        grid-template-rows: minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion:  reduce) {
+    .shopping-list-card,
+    .shopping-progress-bar,
+    .shopping-card-open {
+        transition: none;
+    }
+}
