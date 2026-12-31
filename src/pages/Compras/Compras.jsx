@@ -8,55 +8,25 @@ import {
 } from '../../services/shoppingService'
 
 import {
-    ShoppingCart,
     Plus,
     Search,
+    ShoppingCart,
     ClipboardList,
-    X
+    X,
+    RefreshCcw,
+    LoaderCircle,
+    AlertCircle
 } from "lucide-react";
 
 import ShoppingSummary from '../../components/ShoppingSummary/ShoppingSummary';
 
 import ShoppingListCard from '../../components/ShoppingListCard/ShoppingListCard';
 
+import { useShoppingLists } from '../../hooks/useShoppingList'
+
 import './Compras.css'
 
-const MOCK_LISTS = [
-    {
-        id: '1',
-        name: 'Supermercado - Janeiro',
-        description: 'Compras do mês',
-        budget: 500,
-        total: 162.86,
-        status: 'planned',
-        item_count: 6,
-        purchased_count: 0,
-        created_at: '2026-12-29T12:00:00Z'
-    },
-    {
-        id: '2',
-        name: 'Compras para casa',
-        description: 'Produtos de limpeza',
-        budget: 200,
-        total: 125.90,
-        status: 'in_progress',
-        item_count: 8,
-        purchased_count: 3,
-        created_at: '2026-12-28T12:00:00Z'
-    },
-    {
-        id: '3',
-        name: 'Ceia de Ano Novo',
-        description: 'Compras para a família',
-        budget: 400,
-        total: 362.80,
-        status: 'completed',
-        item_count: 12,
-        purchased_count: 12,
-        created_at: '2026-12-27T12:00:00Z'
-    }
-];
-
+/* Filtros disponíveis */
 const STATUS_FILTERS = [
     {
         value: 'all',
@@ -77,6 +47,7 @@ const STATUS_FILTERS = [
     }
 ];
 
+/* Normalização da pesquisa */
 function normalizeText(value) {
 
     return String(value || '')
@@ -87,19 +58,31 @@ function normalizeText(value) {
 
 function Compras() {
 
+    /* Estados dos filtros */
     const [search, setSearch] = useState('');
 
     const [statusFilter, setStatusFilter] = useState('all');
 
-    const lists = MOCK_LISTS;
+    /* Hook de listas de compras */
+    const {
+        lists,
+        loading,
+        refreshing,
+        error,
+        isEmpty,
+        reload
+    } = useShoppingLists();
 
     /* Pesquisa e filtros */
     const filteredList = useMemo(() => {
+
         const searchTerm = normalizeText(search);
 
         return lists.filter(list => {
 
-            const matchesStatus = statusFilter === 'all' || list.status === statusFilter;
+            const matchesStatus =
+                statusFilter === 'all' ||
+                list.status === statusFilter;
 
             const matchesSearch =
                 normalizeText(list.name)
@@ -109,8 +92,10 @@ function Compras() {
 
             return matchesStatus && matchesSearch;
         });
+
     }, [lists, search, statusFilter]);
 
+    /* Limpar filtros */
     function clearFilters() {
 
         setSearch('');
@@ -147,93 +132,8 @@ function Compras() {
     function handleDuplicateList(list) {
         window.alert(
             `Duplicar lista: ${list.name}`
-        )
+        );
     }
-
-   useEffect(() => {
-
-    let active = true;
-
-    async function testShoppingService() {
-
-        try {
-
-            const {
-                data: { user },
-                error: authError
-            } = await supabase.auth.getUser();
-
-            if (authError) {
-                throw authError;
-            }
-
-            if (!user) {
-
-                throw new Error(
-                    'Usuário não autenticado.'
-                );
-
-            }
-
-            const realLists =
-                await getShoppingListsWithSummary(
-                    user.id
-                );
-
-            if (!active) return;
-
-            console.log(
-                'Listas de compras:',
-                realLists
-            );
-
-            console.table(realLists);
-
-            const testList = realLists.find(
-                list =>
-                    list.name === 'Supermercado - Teste'
-            );
-
-            if (testList) {
-
-                const details =
-                    await getShoppingListDetails(
-                        testList.id
-                    );
-
-                if (!active) return;
-
-                console.log(
-                    'Detalhes da lista:',
-                    details
-                );
-
-                console.table(details.items);
-
-            }
-
-        } catch (error) {
-
-            if (!active) return;
-
-            console.error(
-                'Erro no serviço de compras:',
-                error
-            );
-
-        }
-
-    }
-
-    testShoppingService();
-
-    return () => {
-
-        active = false;
-
-    };
-
-}, []);
 
     return (
         <section className="shopping-page">
@@ -250,22 +150,117 @@ function Compras() {
                     </p>
                 </div>
 
-                <button
-                    className="shopping-primary-button"
-                    type="button"
-                    onClick={handleNewList}
-                >
+                <div className="shopping-header-actions">
 
-                    <Plus size={19} />
+                    <button
+                        type="button"
+                        className="shopping-refresh-button"
+                        onClick={reload}
+                        disabled={loading || refreshing}
+                    >
 
-                    Nova lista
-                </button>
+                        <RefreshCcw
+                            size={17}
+                            className={
+                                refreshing
+                                    ? 'shopping-spin'
+                                    : ''
+                            }
+                        />
+
+                        {refreshing
+                            ? 'Atualizando...'
+                            : 'Atualizar'
+                        }
+
+                    </button>
+
+                    <button 
+                        type="button"
+                        className="shopping-primary-button"
+                        onClick={handleNewList}    
+                    >
+                        <Plus size={19} />
+
+                        Nova lista
+                    </button>
+                </div>
             </header>
 
-            {/* Indicadores */}
+            {/* Estado de carregamento */}
+            {loading ? (
+
+                <div role="status" className="shopping-state">
+                    <LoaderCircle
+                        size={36}
+                        className="shopping-spin shopping-state-loader"
+                    />
+
+                    <h3>Carregando listas de compras</h3>
+
+                    <p>Consultando suas listas e produtos.</p>
+                </div>
+
+            ) : error && lists.length === 0 ? (
+                /* Estado de erro inicial */
+
+                <div className="shopping-state shopping-state-error" role="alert">
+
+                    <AlertCircle size={36} />
+
+                    <h3>Não foi possível carregar as listas</h3>
+
+                    <p>
+                        {error}
+                    </p>
+
+                    <button 
+                        type="button"
+                        className="shopping-refresh-button"
+                        onClick={reload}
+                        disabled={refreshing}    
+                    >
+
+                        <RefreshCcw
+                            size={16}
+                            className={
+                                refreshing
+                                    ? 'shopping-spin'
+                                    : ''   
+                            }
+                        />
+
+                        Tentar novamente
+
+                    </button>
+                </div>
+            ) : (
+
+                <>
+
+                {/* Erro durante atualização */}
+                <div className="shopping-error-banner" role="alert">
+
+                    <AlertCircle size={20} />
+
+                    <div>
+
+                        <strong>
+                            Não foi possível atualizar os dados.
+                        </strong>
+
+                        <p>
+                            {error}
+                        </p>
+                    </div>
+                </div>
+                
+            )
+
+            {/* Indicadores financeiros */}
             <ShoppingSummary lists={lists} />
 
-            {/* Filtros */}
+            {/* Painel de Filtros */}
             <section className="shopping-filter-panel">
 
                 <div className="shopping-filter-heading">
@@ -311,7 +306,7 @@ function Compras() {
                         )}
                     </div>
 
-                    {/* Status */}
+                    {/* Filtro de Status */}
                     <select
                         className="shopping-status-select"
                         aria-label="Filtrar listas por status"
@@ -322,6 +317,7 @@ function Compras() {
                     >
 
                         {STATUS_FILTERS.map(filter => (
+
                             <option
                                 key={filter.value}
                                 value={filter.value}
@@ -417,6 +413,9 @@ function Compras() {
                     </button>
                 </div>
             )}
+
+        </>
+    )}
         </section>
     )
 }

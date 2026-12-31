@@ -158,7 +158,7 @@
     border-color: var(--primary);
 }
 
-.shopping-search > svg {
+.shopping-search>svg {
     flex-shrink: 0;
 }
 
@@ -300,6 +300,48 @@
 .shopping-status-select:focus-visible {
     outline: 2px solid var(--primary, #059669);
     outline-offset: 2px;
+}
+
+/* =========================================
+   AÇÕES DO CABEÇALHO
+========================================= */
+.shopping-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    flex-shrink: 0;
+}
+
+/* Botão de atualização */
+.shopping-refresh-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 42px;
+    padding: 10px 16px;
+
+    color: var(--text-secondary);
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+
+    white-space: nowrap;
+
+    cursor: pointer;
+    box-sizing: border-box;
+
+    transition:
+        background 0.2s,
+        border-color 0.2s,
+        color 0.2s;
 }
 
 /* Responsividade */
